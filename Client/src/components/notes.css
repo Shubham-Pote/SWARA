@@ -3,12 +3,6 @@
   src: url("../../node_modules/@fontsource/klee-one/files/klee-one-119-400-normal.woff2") format("woff2");
   font-display: swap;
 }
-.app-shell[data-page="notes"] {
-  background:
-    linear-gradient(180deg, var(--swara-scene), var(--swara-ground) 510px),
-    url("../assets/companion-terrace.webp") center top / cover fixed;
-  color: var(--swara-ui-text);
-}
 .folio-page { width: 100%; }
 .folio-guest { display: grid; gap: 12px; justify-items: start; }
 .folio-guest p { max-inline-size: 48ch; color: var(--swara-ui-muted); line-height: 1.65; }

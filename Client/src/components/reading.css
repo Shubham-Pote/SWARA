@@ -1,8 +1,3 @@
-.app-shell[data-page="reading"] {
-  color: var(--swara-ui-text);
-  background: linear-gradient(180deg, var(--swara-scene), var(--swara-ground) 620px),
-    url("../assets/companion-terrace.webp") center top / max(100%,1060px) auto no-repeat, var(--swara-ground);
-}
 .reading-wrap :is(h1,h2,h3,p,ul,ol) { margin: 0; }
 .reading-wrap :is(h1,h2,h3) {
   font-family: var(--swara-font-display);

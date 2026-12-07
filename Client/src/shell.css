@@ -71,6 +71,18 @@ html:has(.app-shell[data-workspace]) { scrollbar-gutter: stable; }
   height: auto;
   overflow: visible;
   padding-inline-start: calc(var(--rail-open-width) + 24px - var(--workspace-gutter));
+  background-color: #191c27;
+  color: var(--swara-ui-text);
+}
+.app-shell[data-workspace]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #171a2522, #171a2550 52%, #171a25ad),
+    url("./assets/workspace-dusk.webp") center / cover no-repeat;
 }
 .workspace-frame {
   width: min(1240px, calc(100% - 2 * var(--workspace-gutter)));
