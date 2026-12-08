@@ -149,13 +149,14 @@ test('companion streams text, performance cues and optional speech with account-
     audioWire += part.value;
   }
   assert.match(audioWire, /"phase":"listening","cue":"attentive".*"phase":"thinking".*"phase":"responding","cue":"imitate"/s);
-  assert.match(audioWire, /event: audio\ndata: {"sequence":0,"audio":"AAA=","alignment":{"characters":\["a"\],"startSeconds":\[0\],"endSeconds":\[0.1\]}}/);
+  assert.match(audioWire, /event: audio\ndata: {"segmentStart":true,"sequence":0,"audio":"AAA=","alignment":{"characters":\["a"\],"startSeconds":\[0\],"endSeconds":\[0.1\]}}/);
   assert.doesNotMatch(audioWire, /event: done|event: audio_end|Your turn|\[relaxed:imitate\]/);
   assert.equal(await Turn.countDocuments(), 1);
   releaseTranslation();
   for (;;) { const part = await audioReader.read(); if (part.done) break; audioWire += part.value; }
   assert.match(audioWire, /English: That means good morning. Your turn!.*event: text_end.*event: audio_end.*"phase":"idle".*event: done/s);
   assert.deepEqual([...audioWire.matchAll(/"sequence":(\d+)/g)].map(match => Number(match[1])), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual([...audioWire.matchAll(/"segmentStart":(true|false)/g)].map(match => match[1]), ['true', 'false', 'true', 'false', 'true', 'false']);
   assert.match(calls[0].url, /testMariaVoice\/stream\/with-timestamps\?output_format=pcm_24000$/);
   assert.deepEqual(calls.slice(0, 3).map(({ body }) => body.language_code), ['en', 'es', 'en']);
   assert.equal(calls[1].body.text, '¡buenos días!');
