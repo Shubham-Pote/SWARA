@@ -4,10 +4,31 @@
 
 Set `MONGODB_URI` and a strong, unique `JWT_SECRET` in the service environment. Configure `GEMINI_API_KEY` for generated content and conversations, plus the optional ElevenLabs variables for voice. See the [backend environment template](../backend/.env.example) for the full list.
 
-- **Node server** Run `npm ci` and `npm run build` in `backend/`, then run `npm start`. The build needs development dependencies. The server listens on `PORT` (5000 by default).
+### Render
+
+The root [Render Blueprint](../render.yaml) defines a Node web service named `swara-api`. Once that file is on the branch Render will use, choose **New → Blueprint** in the Render Dashboard and connect this repository. Supply `MONGODB_URI` and `GEMINI_API_KEY` when prompted. The Blueprint generates `JWT_SECRET` on creation. When migrating an existing deployment, set its current JWT secret if existing sessions should remain valid. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+
+For an existing or manually configured Render web service, use these settings.
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `backend` |
+| Runtime | Node |
+| Build Command | `npm ci --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/ready` |
+| Environment | `NODE_ENV=production`, `NODE_VERSION=22.23.5`, and the API variables above |
+
+Render provides `PORT`. The server binds to `0.0.0.0`. Use the service’s outbound IP ranges in the MongoDB Atlas access list and include the intended database name in `MONGODB_URI`. If the browser calls the API directly, set `CORS_ORIGIN` to the exact frontend origin. For the Bun proxy, set the Client’s `SWARA_API_ORIGIN` to the Render HTTPS origin without an `/api` suffix. [Render web services](https://render.com/docs/web-services) · [Render outbound IP addresses](https://render.com/docs/outbound-ip-addresses)
+
+The Blueprint uses Render’s Free plan, which sleeps when idle. A cold request can delay sign-in and the first conversation. Use an always-on plan for a public app that needs a predictable first response. [Render Free service behavior](https://render.com/docs/free)
+
+### Other hosts
+
+- **Node server** Run `npm ci --include=dev` and `npm run build` in `backend/`, then run `npm start`. The server listens on `PORT` (5000 by default). Production startup requires explicit database and JWT settings.
 - **Vercel** The repository includes [an API configuration](../backend/vercel.json) with `backend/` as the project root. Its [entry point](../backend/api/index.ts) exports the same Express app used by the Node server.
 
-Check `GET /health` on the API origin. Its `dbConnected` value reflects the current connection. The API opens the database connection when it first handles an `/api` request, so also verify sign-in and an authenticated read.
+Use `GET /ready` to verify MongoDB connectivity. It returns `200` after a successful ping or `503` when the database is unavailable. `GET /health` reports process health and the current connection state for diagnostics. [Render health checks](https://render.com/docs/health-checks)
 
 ## Client
 
