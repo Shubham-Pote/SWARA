@@ -8,6 +8,7 @@ export type Performance = {
 };
 export type AudioChunk = {
   sequence: number;
+  segmentStart?: boolean;
   audio: string;
   alignment: { characters: string[]; startSeconds: number[]; endSeconds: number[] } | null;
 };
@@ -31,9 +32,9 @@ export async function request(path: string, options: RequestInit, token?: string
   return response;
 }
 
-export async function signIn(email: string, password: string, registration?: { displayName: string; currentLanguage: Language }): Promise<{ token: string; user: Profile }> {
+export async function signIn(email: string, password: string, registration?: { displayName: string; currentLanguage: Language }, signal?: AbortSignal): Promise<{ token: string; user: Profile }> {
   const response = await request(`/auth/${registration ? "register" : "login"}`, {
-    method: "POST", body: JSON.stringify({ email, password, ...registration })
+    method: "POST", body: JSON.stringify({ email, password, ...registration }), signal
   });
   return response.json();
 }

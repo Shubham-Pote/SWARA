@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, MouseEvent, RefObject } from "react";
-import { waapi } from "animejs/waapi";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowUp, AudioLines, Coffee, MessageCircle, MessageSquarePlus, Mic, History, X, Square } from "lucide-react";
 import { CompanionStage } from "./CompanionStage";
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import { companions } from "../lib/companions";
 import { conversationIdleMs } from "../lib/avatarBehavior";
 import type { StageState } from "../lib/avatarBehavior";
@@ -15,10 +14,10 @@ import { pagePaths } from "../lib/navigation";
 import { replyLines } from "../lib/replyWords";
 
 const topics = [
-  { label: "Coffee", icon: Coffee, prompt: "Let's role-play ordering a coffee. You be the barista and help me order in the language I'm learning." },
-  { label: "Repeat a phrase", icon: AudioLines, prompt: "Teach me one useful everyday phrase. Say it slowly so I can repeat it." },
-  { label: "My day", icon: MessageCircle, prompt: "Ask me a simple question about my day and help me answer naturally." },
-];
+  { label: "Coffee", icon: "coffee", prompt: "Let's role-play ordering a coffee. You be the barista and help me order in the language I'm learning." },
+  { label: "Repeat a phrase", icon: "voice", prompt: "Teach me one useful everyday phrase. Say it slowly so I can repeat it." },
+  { label: "My day", icon: "chat", prompt: "Ask me a simple question about my day and help me answer naturally." },
+] as const;
 const voiceKey = "swara.companion.voice";
 
 function SpokenText({ lines, visible = Infinity }: { lines: ReturnType<typeof replyLines>; visible?: number }) {
@@ -102,6 +101,7 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
   const [active, setActive] = useState<{ question: string; reply: string; textEnded: boolean } | null>(null);
   const [performance, setPerformance] = useState<Performance>({ phase: "idle", cue: "rest" });
   const [engaged, setEngaged] = useState(false);
+  const [typing, setTyping] = useState(false);
   const [started, setStarted] = useState(false);
   const [voice, setVoice] = useState(() => {
     try { return localStorage.getItem(voiceKey) !== "off"; }
@@ -116,31 +116,27 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
   const input = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLElement>(null);
   const archive = useRef<HTMLDialogElement>(null);
-  const voiceWaves = useRef<SVGGElement>(null);
+  const archiveBody = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLDivElement>(null);
   const follow = useRef(true);
   const run = useRef<AbortController | null>(null);
   const reset = useRef<AbortController | null>(null);
   const audio = useRef<ReturnType<typeof createPlayback> | null>(null);
   const audioFrame = useRef(0);
+  const cueUntil = useRef(0);
   const recognition = useRef<ReturnType<typeof speechRecognition>>(null);
   const loading = restoring || history === "loading";
   const reduced = useReducedMotion();
   const busy = !!active;
   const canSend = !busy && !loading && !accountUnavailable && !resetting && !listening && !!draft.trim();
   const visibleDraft = busy ? "" : draft;
-  const sendArrow = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    if (!canSend || reduced || !sendArrow.current) return;
-    const rise = waapi.animate(sendArrow.current, { translateY: [3, 0], duration: 180 });
-    return () => { rise.cancel(); };
-  }, [canSend, reduced]);
   const atWork = busy || listening || playbackState !== "silent";
   const mode = engaged ? "interaction" : "default";
   const state: StageState = !engaged ? "idle"
     : listening ? "listening"
     : playbackState === "speaking" ? "speaking"
     : busy ? performance.phase
+    : typing ? "typing"
     : "attentive";
 
   useEffect(() => {
@@ -148,6 +144,12 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
     const timeout = window.setTimeout(() => setEngaged(false), conversationIdleMs);
     return () => window.clearTimeout(timeout);
   }, [engaged, atWork, draft]);
+
+  useEffect(() => {
+    if (!typing) return;
+    const timeout = window.setTimeout(() => setTyping(false), 1300);
+    return () => window.clearTimeout(timeout);
+  }, [typing, draft]);
 
   useLayoutEffect(() => {
     const field = input.current!;
@@ -160,6 +162,7 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
   }, []);
 
   function editDraft(value: string) {
+    cueUntil.current = 0;
     setEngaged(true);
     return setDraft(value);
   }
@@ -241,16 +244,14 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
     try { localStorage.setItem(voiceKey, voice ? "off" : "on"); } catch { /* Keep the current room preference. */ }
   }
 
-  useEffect(() => {
-    if (!voice || reduced || !voiceWaves.current) return;
-    const wave = waapi.animate(voiceWaves.current.querySelectorAll("path"), {
-      opacity: [0, 1], translateX: [-2, 0], delay: (_, index) => index * 70, duration: 240,
-    });
-    return () => { wave.cancel(); };
-  }, [voice, reduced]);
+  function openHistory() {
+    archive.current?.showModal();
+    if (archiveBody.current) archiveBody.current.scrollTop = 0;
+  }
 
   async function newConversation() {
     if (loading || accountUnavailable || reset.current) return;
+    setTyping(false);
     run.current?.abort();
     run.current = null;
     stopAudio();
@@ -312,6 +313,8 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
   }
 
   function stopReply() {
+    cueUntil.current = 0;
+    setTyping(false);
     run.current?.abort();
     run.current = null;
     stopAudio();
@@ -326,6 +329,7 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
     const question = draft.trim();
     if (!canSend || run.current || reset.current || recognition.current) return;
     if (!token) { onSignIn(); return; }
+    setTyping(false);
     stopAudio();
     const controller = new AbortController();
     run.current = controller;
@@ -354,6 +358,8 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
       for await (const { name, value } of events) {
         if (controller.signal.aborted) return;
         if (name === "performance" && ["thinking", "responding"].includes(value?.phase)) {
+          // Fast text-only replies can finish before the next rendered frame.
+          cueUntil.current = value.phase === "responding" ? window.performance.now() + 1350 : 0;
           setPerformance(value as Performance);
         }
         if (name === "text" && typeof value === "string") {
@@ -403,6 +409,7 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
   const question = active?.question ?? last?.question;
   const cards = [];
   const introDismissed = started || !!last;
+  const freshChat = conversation > 0 && !introDismissed;
   if (active && !hasReply && last) cards.push({ key: `reply-${turnIndex - 1}`, who: companion.first, content: <Reply text={last.reply} locale={companion.locale} />, past: true });
   if (question) cards.push({ key: `question-${turnIndex}`, who: "You", content: <p>{question}</p>, past: hasReply });
   if (hasReply) cards.push({ key: `reply-${turnIndex}`, who: companion.first, past: false,
@@ -410,45 +417,41 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
       : <Reply text={last!.reply} locale={companion.locale} /> });
   const cafe = last && /coffee|barista|caf[eé]|コーヒー/i.test(last.question + last.reply);
   const suggestions = last ? [
-    { label: "Say it slowly", icon: AudioLines, prompt: "Repeat the last phrase slowly and help me pronounce it." },
-    cafe ? { label: "Ask the price", icon: Coffee, prompt: "Help me ask how much my order costs, then play the barista." }
-      : { label: "Keep going", icon: MessageCircle, prompt: "Continue our conversation with a follow-up question." },
-  ] : [];
+    { label: "Say it slowly", icon: "voice", prompt: "Repeat the last phrase slowly and help me pronounce it." },
+    cafe ? { label: "Ask the price", icon: "coffee", prompt: "Help me ask how much my order costs, then play the barista." } as const
+      : { label: "Keep going", icon: "chat", prompt: "Continue our conversation with a follow-up question." } as const,
+  ] as const : [];
 
   return (
-    <CompanionStage companion={companion} mode={mode} state={state} cue={performance.cue} mood={performance.mood ?? "neutral"}
+    <CompanionStage companion={companion} mode={mode} state={state} cue={performance.cue} cueUntil={cueUntil.current} mood={performance.mood ?? "neutral"}
       level={() => audio.current?.level() ?? 0}
-      letter={() => audio.current?.letter() ?? ""}>
+      letter={() => audio.current?.letter()}>
       <a href={pagePaths.companion} className="room-back" aria-label="Back to companion selection" onClick={onBack}>
-        <ArrowLeft size={21} aria-hidden="true" />
+        <WorkspaceIcon name="back" size={21} />
       </a>
       <section className="conversation" aria-label="Conversation">
         <div className="room-tools" role="group" aria-label="Conversation controls">
-          <button type="button" title="New conversation" aria-label="New conversation" disabled={loading || accountUnavailable || resetting} onClick={newConversation}>
-            <motion.span aria-hidden="true" whileTap={reduced ? undefined : { y: 2 }}><MessageSquarePlus size={21} /></motion.span>
+          <button type="button" title={resetting ? "Starting a new conversation…" : "New conversation"} aria-label="New conversation" aria-busy={resetting} aria-disabled={resetting} disabled={loading || accountUnavailable} onClick={newConversation}>
+            <WorkspaceIcon name="newChat" size={21} />
           </button>
-          <button type="button" title="Conversation history" aria-label="Conversation history" aria-haspopup="dialog" onClick={() => archive.current?.showModal()}><History size={21} /></button>
+          <button type="button" title="Conversation history" aria-label="Conversation history" aria-haspopup="dialog" onClick={openHistory}><WorkspaceIcon name="history" size={21} /></button>
           <button type="button" title={voice ? "Mute companion" : "Enable companion voice"} aria-pressed={voice} aria-label="Companion voice" onClick={toggleVoice}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M11 5 6 9H3v6h3l5 4z"/>
-              {voice ? <g ref={voiceWaves} className="voice-waves"><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 5.5a9 9 0 0 1 0 13"/></g>
-                : <motion.path d="m16 10 5 5m0-5-5 5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} />}
-            </svg>
+            <WorkspaceIcon name={voice ? "speaker" : "mute"} size={22} />
           </button>
         </div>
         <dialog className="access archive" ref={archive} aria-labelledby="history-heading">
           <header className="archive-heading">
             <small>{companion.name} <span aria-hidden="true">·</span> {language}</small>
             <h2 id="history-heading">Conversation history</h2>
-            <button type="button" className="dialog-close" aria-label="Close history" onClick={() => archive.current?.close()}><X size={19} /></button>
+            <button type="button" className="dialog-close" aria-label="Close history" onClick={() => archive.current?.close()}><WorkspaceIcon name="close" size={19} /></button>
           </header>
-          <div className="archive-body">
+          <div className="archive-body" ref={archiveBody} tabIndex={archivedTurns.length ? 0 : undefined} role="region" aria-label="Saved exchanges, newest first">
             {(loading || accountUnavailable || history === "error" || !archivedTurns.length) && <div className="archive-empty">
-              <MessageCircle size={25} aria-hidden="true" />
+              <WorkspaceIcon name="chat" size={25} />
               <p role="status">{loading ? "Loading conversation…" : history === "error" || accountUnavailable ? "History unavailable." : token ? "Your completed exchanges will appear here." : "Sign in to view your saved conversations."}</p>
               {history === "error" && <button type="button" className="access-switch" disabled={resetting || busy || listening} onClick={() => { retryHistory(); archive.current?.querySelector<HTMLElement>(".dialog-close")?.focus(); }}>Retry history</button>}
             </div>}
-            {archivedTurns.map((turn, i) => <article key={i}>
+            {archivedTurns.toReversed().map((turn, i) => <article key={archivedTurns.length - i}>
               <div className="archive-question"><small>You</small><p>{turn.question}</p></div>
               <div className="archive-answer"><small>{companion.first}</small><Reply text={turn.reply} locale={companion.locale} /></div>
             </article>)}
@@ -459,12 +462,12 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
             {!loading && <motion.article key={conversation} className="message greeting" data-dismissed={introDismissed} inert={introDismissed}
               initial={conversation && !reduced ? { opacity: 0, clipPath: "inset(0 0 18% round 14px)" } : false}
               animate={{ opacity: 1, clipPath: "inset(0 0 0% round 14px)" }} transition={{ duration: reduced ? 0 : .28 }}>
-              <span className="speaker">{companion.first}</span>
-              <p>{companion.introduction}</p>
-              <div className="greeting-language">
+              <span className="speaker">{freshChat ? "New conversation" : companion.first}</span>
+              <p>{freshChat ? `What would you like to practice with ${companion.first}?` : companion.introduction}</p>
+              {!freshChat && <div className="greeting-language">
                 <span lang={companion.locale}>{companion.greeting}</span>
                 <span className="pronunciation"><span className="sr-only">Pronunciation: </span>{companion.pronunciation}</span>
-              </div>
+              </div>}
             </motion.article>}
             {cards.map(card => <article key={card.key} className={`message ${card.past ? "past" : "current"}`} ref={card.past ? undefined : transcript}
               aria-hidden={card.past || undefined} tabIndex={card.past ? -1 : 0} onScroll={e => { if (!card.past) follow.current = e.currentTarget.scrollHeight - e.currentTarget.scrollTop - e.currentTarget.clientHeight < 48; }}>
@@ -473,40 +476,39 @@ export default function CompanionRoom({ language, token, draft, setDraft, guestD
           <aside className="topics intro-topics" aria-label="Start a conversation" data-dismissed={introDismissed || loading}
             inert={introDismissed || loading}>
             <span className="topic-label">Start a conversation</span>
-            {topics.map(({ label, icon: Icon, prompt }) => <button type="button" key={label} disabled={busy || listening || resetting || accountUnavailable}
-              onClick={() => insertDraft(prompt)}><Icon size={15} />{label}</button>)}
+            {topics.map(({ label, icon, prompt }) => <button type="button" key={label} disabled={busy || listening || resetting || accountUnavailable}
+              onClick={() => insertDraft(prompt)}><WorkspaceIcon name={icon} size={15} />{label}</button>)}
           </aside>
           {!busy && !!last && <aside className="topics follow-up" aria-label="Follow-up prompts">
-            {suggestions.map(({ label, icon: Icon, prompt }) => <button type="button" key={label} disabled={listening || resetting}
-              onClick={() => insertDraft(prompt)}><Icon size={15} />{label}</button>)}
+            {suggestions.map(({ label, icon, prompt }) => <button type="button" key={label} disabled={listening || resetting}
+              onClick={() => insertDraft(prompt)}><WorkspaceIcon name={icon} size={15} />{label}</button>)}
           </aside>}
           <span className="sr-only" role="status">{announcement}</span>
           <form className="compose" onSubmit={send}>
             {notice && <p className="notice" role="status">{notice}</p>}
-            {history === "error" && <p className="notice" role="status">Past messages are unavailable. <button type="button" onClick={() => archive.current?.showModal()}>Open history</button></p>}
+            {history === "error" && <p className="notice" role="status">Past messages are unavailable. <button type="button" onClick={openHistory}>Open history</button></p>}
             {guestDraft.trim() && <p className="notice">You have a guest draft. <button type="button" disabled={busy || listening || resetting} onClick={() => insertDraft(guestDraft, true)}>Add guest draft</button></p>}
             <label className="compose-label" htmlFor="companion-message">Your message</label>
             <div className="compose-controls">
               <button type="button" className="mic-button" disabled={busy || loading || accountUnavailable || resetting} aria-pressed={listening}
                 aria-label={listening ? "Stop dictation" : "Dictate a message"} title={listening ? "Stop dictation" : "Dictate a message"} onClick={dictate}>
-                {listening ? <Square size={17} /> : <Mic size={19} />}
+                <WorkspaceIcon name={listening ? "stop" : "mic"} size={listening ? 17 : 19} />
               </button>
               <div className="compose-size">
                 <div className="compose-measure" ref={measure} aria-hidden="true">{visibleDraft}{"\u200b"}</div>
               <textarea id="companion-message" ref={input} rows={1} maxLength={messageLimit} placeholder={listening ? "Listening…" : "Type or use the mic…"}
-                readOnly={busy || listening || resetting || restoring || accountUnavailable} value={visibleDraft} onChange={event => editDraft(event.target.value)}
+                readOnly={busy || listening || resetting || restoring || accountUnavailable} value={visibleDraft} onBlur={() => setTyping(false)} onChange={event => { setTyping(true); editDraft(event.target.value); }}
                 onKeyDown={event => {
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault(); event.currentTarget.form?.requestSubmit();
                   }
                 }} />
               </div>
-              <motion.button key={busy ? "stop" : "send"} type={busy ? "button" : "submit"}
+              <button key={busy ? "stop" : "send"} type={busy ? "button" : "submit"}
                 className="send-button" disabled={!busy && !canSend} onClick={busy ? stopReply : undefined}
-                aria-label={busy ? "Stop reply" : "Send message"} title={busy ? "Stop reply" : "Send message"}
-                whileTap={reduced || (!busy && !canSend) ? undefined : { scale: 0.94 }}>
-                {busy ? <Square size={15} fill="currentColor" /> : <ArrowUp ref={sendArrow} size={21} />}
-              </motion.button>
+                aria-label={busy ? "Stop reply" : "Send message"} title={busy ? "Stop reply" : "Send message"}>
+                <WorkspaceIcon name={busy ? "stop" : "send"} size={busy ? 15 : 21} filled={busy} />
+              </button>
             </div>
           </form>
         </div>

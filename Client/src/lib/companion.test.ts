@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { alignedCharacter } from "./companionAudio";
+import { alignedCharacter, createSpeechTiming } from "./companionAudio";
 import { readEvents } from "./companion";
 import { replyLines } from "./replyWords";
 
@@ -31,6 +31,20 @@ test("rejects a stream that closes before the backend confirms the turn", async 
 test("selects the aligned mouth sound only during its scheduled interval", () => {
   const timing = { characters: ["í", "お"], startSeconds: [0, 0.4], endSeconds: [0.2, 0.6] };
   expect([-1, 0, 0.2, 0.4, 0.6].map(time => alignedCharacter(timing, time))).toEqual(["", "í", "", "お", ""]);
+});
+
+test("phrase alignment spans buffers, preserves pauses and resets between lines", () => {
+  const schedule = createSpeechTiming();
+  const bare = { sequence: 0, audio: "", alignment: null };
+  const first = schedule({ ...bare, alignment: {
+    characters: ["í", "お"], startSeconds: [0, 0.7], endSeconds: [0.2, 1.1]
+  } }, 0.5);
+  const second = schedule(bare, 0.5);
+  expect(first(0.3)).toBe("");
+  expect(second(0.1)).toBe("");
+  expect(second(0.25)).toBe("お");
+  expect(schedule({ ...bare, segmentStart: true }, 0.5)(0)).toBeUndefined();
+  expect(first(0.1)).toBe("í");
 });
 
 test("reveals full words across SSE chunks without displaying split language labels", () => {

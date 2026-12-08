@@ -1,64 +1,124 @@
-import { useRef, useState, type MouseEvent } from "react";
-import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { ArrowUpRight, BookOpen, Disc3 } from "lucide-react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import { companions } from "../lib/companions";
 import { pagePaths } from "../lib/navigation";
 import type { Language } from "../lib/companion";
-import maria from "../assets/picker-maria.webp";
-import akira from "../assets/picker-akira.webp";
+import type { LookoutScene } from "../lib/lookoutScene";
+import courtyard from "../assets/lookout-courtyard.webp";
+import riverside from "../assets/lookout-riverside.webp";
 import "./picker.css";
 
-const guides = [
-  { id: "spanish", language: "Spanish", portrait: maria, icon: Disc3, bio: "Bring a favorite record. I'll show you where to eat after the show." },
-  { id: "japanese", language: "Japanese", portrait: akira, icon: BookOpen, bio: "Pick a page with me. There's always a story between the lines." },
-] as const;
+const destinations = {
+  spanish: { image: courtyard, title: "After the rain", language: "Spanish", description: "The kitchen door is open. Join María for a conversation in Spanish." },
+  japanese: { image: riverside, title: "The river at dusk", language: "Japanese", description: "Take a seat by the river and practice Japanese with Akira." },
+} as const;
 
-export function CompanionSelect({ follow }: { follow: (event: MouseEvent<HTMLAnchorElement>, next: Language) => boolean }) {
+export function CompanionSelect({ language, follow }: {
+  language: Language;
+  follow: (event: MouseEvent<HTMLAnchorElement>, next: Language) => boolean;
+}) {
+  const [selected, setSelected] = useState<Language>(() => {
+    const preview = history.state?.companionPreview;
+    return preview === "spanish" || preview === "japanese" ? preview : language;
+  });
   const stage = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<Language | null>(null);
-  const reduced = useReducedMotion();
-  const x = useSpring(0, { stiffness: 115, damping: 22 });
-  const y = useSpring(0, { stiffness: 115, damping: 22 });
-  const backdropX = useTransform(x, value => -value * .55);
-  const backdropY = useTransform(y, value => -value * .55);
+  const host = useRef<HTMLDivElement>(null);
+  const scene = useRef<LookoutScene | null>(null);
+  const [animated, setAnimated] = useState<Language | null>(null);
+  const destination = destinations[selected];
+  const companion = companions[selected];
 
-  return <section className="picker" ref={stage} data-active={active ?? undefined} aria-labelledby="picker-title"
-    onPointerMove={event => {
-      if (reduced || event.pointerType !== "mouse") return;
-      const bounds = event.currentTarget.getBoundingClientRect();
-      x.set(((event.clientX - bounds.left) / bounds.width - .5) * 16);
-      y.set(((event.clientY - bounds.top) / bounds.height - .5) * 10);
-    }}
-    onPointerLeave={() => { x.set(0); y.set(0); }}>
-    <div className="picker-scenery" aria-hidden="true">
-      <motion.div className="picker-scenery-image" style={{ x: reduced ? 0 : backdropX, y: reduced ? 0 : backdropY }} />
-    </div>
-    <header className="picker-heading"><h1 id="picker-title">Pick a practice <em>companion.</em></h1></header>
-    <div className="picker-cast">
-      {guides.map(({ id, language, portrait, icon: Icon, bio }) => {
-        const guide = companions[id];
-        return <a key={id} className="picker-guide" data-guide={id} href={pagePaths[id]}
-          aria-label={`Enter ${guide.name}’s room to practice ${language}`} aria-describedby={`bio-${id}`}
-          onPointerEnter={event => { if (event.pointerType === "mouse") setActive(id); }}
-          onPointerLeave={() => setActive(null)} onFocus={() => setActive(id)} onBlur={() => setActive(null)}
-          onClick={event => {
-            if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && stage.current)
-              stage.current.dataset.depart = id;
-            follow(event, id);
-          }}>
-          <motion.div className="picker-portrait" style={{ x: reduced ? 0 : x, y: reduced ? 0 : y }}>
-            <img src={portrait} alt="" draggable={false} />
-          </motion.div>
-          <div className="picker-caption">
-            <span className="picker-location"><Icon size={17} aria-hidden="true" />{language} in {guide.city}</span>
-            <p className="picker-name" aria-hidden="true"><span className="picker-first">{Array.from(guide.first).map((letter,i) =>
-              <span key={i} style={{ transitionDelay: `${i * 19}ms` }}>{letter}</span>)}</span>
-              <span className="picker-family">{guide.name.slice(guide.first.length + 1)} <ArrowUpRight size={19} aria-hidden="true"/></span>
-            </p>
-            <p id={`bio-${id}`} className="picker-bio">{bio}</p>
-          </div>
-        </a>;
-      })}
-    </div>
-  </section>;
+  useEffect(() => {
+    const world = host.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const controller = new AbortController();
+    let loading = false;
+    let failed = false;
+
+    async function sync() {
+      if (controller.signal.aborted || failed) return;
+      const canAnimate = !reduced.matches;
+      if (scene.current) {
+        scene.current.setPlaying(canAnimate && !document.hidden);
+        setAnimated(canAnimate ? selected : null);
+        return;
+      }
+      if (!canAnimate || document.hidden || loading) return;
+      loading = true;
+      try {
+        const { mountLookout } = await import("../lib/lookoutScene");
+        if (controller.signal.aborted) return;
+        const painting = world.querySelector<HTMLImageElement>(`[data-destination="${selected}"]`)!;
+        const mounted = await mountLookout(world, painting, selected, controller.signal, () => {
+          failed = true;
+          setAnimated(null);
+        });
+        if (!mounted) return;
+        if (controller.signal.aborted) {
+          mounted.destroy();
+          return;
+        }
+        scene.current = mounted;
+        void sync();
+      } catch {
+        failed = true;
+        if (!controller.signal.aborted) setAnimated(null);
+      }
+    }
+
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    void sync();
+    return () => {
+      controller.abort();
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      scene.current?.destroy();
+      scene.current = null;
+      setAnimated(null);
+    };
+  }, [selected]);
+
+  function preview(next: Language) {
+    history.replaceState({ ...history.state, companionPreview: next }, "");
+    setSelected(next);
+  }
+
+  function enter(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && stage.current) {
+      stage.current.dataset.depart = selected;
+    }
+    follow(event, selected);
+  }
+
+  return (
+    <section className="picker" ref={stage} data-guide={selected} aria-labelledby="picker-title">
+      <div className="lookout-world" ref={host} aria-hidden="true" data-animated={animated === selected}>
+        {(["spanish", "japanese"] as const).map(id => (
+          <img key={id} className="lookout-painting" data-destination={id} data-current={selected === id}
+            src={destinations[id].image} alt="" draggable={false} fetchPriority={id === language ? "high" : "low"} />
+        ))}
+      </div>
+      <div className="lookout-content">
+        <header className="lookout-heading">
+          <p className="lookout-location">{companion.city} <span aria-hidden="true">·</span> {destination.language}</p>
+          <h1 id="picker-title">{destination.title}</h1>
+          <p className="lookout-description">{destination.description}</p>
+        </header>
+        <fieldset className="lookout-destinations">
+          <legend>Choose a companion</legend>
+          {(["spanish", "japanese"] as const).map(id => (
+            <label key={id} data-guide={id}>
+              <input type="radio" name="companion-destination" checked={selected === id} onChange={() => preview(id)} />
+              <span className="lookout-destination-name">{companions[id].first}</span>
+              <span className="lookout-destination-language">{destinations[id].language}</span>
+            </label>
+          ))}
+        </fieldset>
+        <a className="lookout-enter" href={pagePaths[selected]} onClick={enter}>
+          Meet {companion.first}<WorkspaceIcon name="arrow" size={20} />
+        </a>
+      </div>
+    </section>
+  );
 }

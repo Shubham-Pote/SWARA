@@ -1,0 +1,71 @@
+.weekly-terrace {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: clamp(154px, 14vw, 198px);
+  overflow: hidden;
+  padding: 16px clamp(12px, 2vw, 24px);
+  border: 1px solid var(--swara-ui-line);
+  border-radius: var(--swara-radius-surface);
+  background: #10192d;
+}
+
+.weekly-terrace-art,
+.weekly-terrace-still,
+.weekly-terrace-canvas,
+.weekly-terrace-rooftop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.weekly-terrace-art { z-index: -2; pointer-events: none; }
+.weekly-terrace-rooftop { object-fit: cover; object-position: 60% 50%; }
+.weekly-terrace-canvas canvas { display: block; }
+.weekly-terrace[data-language="spanish"] .weekly-terrace-art { filter: saturate(.91) sepia(.14); }
+
+.weekly-terrace::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0e172af2 0%, #10182bdd 25%, #10182bb0 39%, #10182b22 60%, transparent 82%);
+}
+
+.weekly-terrace-lantern {
+  position: absolute;
+  height: 39%;
+  transform: translate(-50%, -50%);
+}
+
+.weekly-terrace-lantern img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.weekly-terrace-lantern[data-lit="false"] img { filter: brightness(.4) saturate(.42); }
+.weekly-terrace-lantern[data-lit="true"] img { filter: drop-shadow(0 4px 10px #ffb24d85); }
+.weekly-terrace-foliage { position: absolute; right: -3%; bottom: -7%; width: min(25%, 148px); }
+
+.weekly-terrace-copy {
+  display: grid;
+  gap: 8px;
+  width: min(45%, 245px);
+  color: #fff7ea;
+}
+
+.journal .weekly-terrace-copy p { color: #e1ddea; }
+.weekly-terrace-progress strong { color: #fff7ea; font-size: var(--swara-size-control); font-variant-numeric: tabular-nums; }
+.weekly-terrace-progress strong span { white-space: nowrap; }
+.weekly-terrace-streak { display: flex; align-items: flex-start; gap: 6px; }
+.weekly-terrace-streak svg { flex: none; margin-top: 2px; color: #ffd697; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .weekly-terrace-copy > * { animation: terrace-copy-enter 450ms ease-out both; }
+  .weekly-terrace-progress { animation-delay: 65ms; }
+  .weekly-terrace-streak { animation-delay: 125ms; }
+}
+
+@keyframes terrace-copy-enter {
+  from { opacity: .76; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

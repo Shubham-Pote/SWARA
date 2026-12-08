@@ -32,9 +32,25 @@ Use `GET /ready` to verify MongoDB connectivity. It returns `200` after a succes
 
 ## Client
 
-Choose one of these deployment paths:
+### Render web service
 
-- **Bun server** Run `bun install --frozen-lockfile` and `bun run start` in `Client/`. Set `SWARA_API_ORIGIN` to the API origin, without an `/api` suffix. Requests from the browser stay on the Client origin and the Bun server proxies the app’s API calls.
+Create a separate **Web Service** linked to `main`. The Client serves the built app, handles deep links, and proxies API requests to the existing backend, so the browser uses one origin.
+
+| Setting | Value |
+| --- | --- |
+| Name | `swara-client` |
+| Runtime | Node ([Render includes Bun](https://render.com/docs/bun-version)) |
+| Root Directory | `Client` |
+| Build Command | `bun install --frozen-lockfile && bun run build` |
+| Start Command | `bun run start` |
+| Health Check Path | `/healthz` |
+| Environment | `BUN_VERSION=1.3.14`, `SWARA_API_ORIGIN=https://swara-api-72mu.onrender.com` |
+
+Leave `PORT` unset so the Client uses Render's port. Set `SWARA_API_ORIGIN` without `/api`. The API remains a separate Render service. After deploying the Client, open its `/sign-in` page and verify that a request to `/api/auth/profile` without a token returns a JSON `401`.
+
+### Other hosts
+
+- **Bun server** Run `bun install --frozen-lockfile`, `bun run build`, and `bun run start` in `Client/`. Set `SWARA_API_ORIGIN` to the API origin, without an `/api` suffix. Requests from the browser stay on the Client origin and the Bun server proxies the app’s API calls.
 - **Static hosting** Run `bun install --frozen-lockfile` and `bun run build` in `Client/` and publish `Client/dist/`. Route same-origin `/api/*` to the API, or set `BUN_PUBLIC_API_BASE` to the public API URL ending in `/api` before building. For a separate API origin, add the exact Client origin to the backend’s `CORS_ORIGIN` list. Enable an SPA fallback to `index.html` for Client routes such as `/reading/<articleId>`. Give API and static asset routes precedence over that fallback.
 
 Use HTTPS. Keep provider credentials out of all public Client variables. The checkout contains deployment configuration, and a deployment still needs its own environment and smoke checks.

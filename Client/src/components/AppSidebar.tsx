@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
-import { AudioWaveform, BookOpen, Compass, Menu, MessagesSquare, NotebookPen, X } from "lucide-react";
 import { pagePaths } from "../lib/navigation";
+import { SidebarIcon } from "./SidebarIcon";
 
 const destinations = [
-  { id: "dashboard", label: "Dashboard", icon: Compass },
-  { id: "reading", label: "Reading", icon: BookOpen },
-  { id: "notes", label: "Notebook", icon: NotebookPen },
-  { id: "companion", label: "Companion", icon: MessagesSquare },
+  { id: "dashboard", label: "Dashboard" },
+  { id: "reading", label: "Reading" },
+  { id: "notes", label: "Notebook" },
+  { id: "companion", label: "Companion" },
 ] as const;
 type Destination = typeof destinations[number]["id"];
 const compactNavigation = "(max-width: 700px), (hover: none), (max-height: 360px)";
@@ -40,11 +40,11 @@ export function AppSidebar({ page, follow, account }: {
 
   const brand = <a className="rail-action rail-brand" href="/" aria-label="SWARA home" onClick={event => {
     if (follow(event, "dashboard")) drawer.current?.close();
-  }}><AudioWaveform size={20} aria-hidden="true" /><span className="rail-label" aria-hidden="true">swara.</span></a>;
+  }}><SidebarIcon name="home" /><span className="rail-label" aria-hidden="true">swara.</span></a>;
   const links = <nav aria-label="Main navigation">
-    {destinations.map(({ id, label, icon: Icon }) => <a key={id} href={pagePaths[id]} className="rail-action"
+    {destinations.map(({ id, label }) => <a key={id} href={pagePaths[id]} className="rail-action"
       aria-label={label} aria-current={page === id ? "page" : undefined} onClick={event => { if (follow(event, id)) drawer.current?.close(); }}>
-      <Icon size={20} aria-hidden="true" /><span className="rail-label" aria-hidden="true">{label}</span>
+      <SidebarIcon name={id} /><span className="rail-label" aria-hidden="true">{label}</span>
     </a>)}
   </nav>;
 
@@ -58,11 +58,11 @@ export function AppSidebar({ page, follow, account }: {
         drawer.current?.showModal();
         drawerClose.current?.focus();
         setOpen(true);
-      }}><Menu size={21} aria-hidden="true" /></button>
+      }}><SidebarIcon name="menu" /></button>
     <dialog id="mobile-navigation" className="rail-drawer" ref={drawer} aria-label="SWARA sidebar" onClose={() => setOpen(false)}
       onClick={event => { if (event.target === event.currentTarget) drawer.current?.close(); }}>
       <div className="rail-drawer-content">
-        <div className="rail-drawer-header">{brand}<button ref={drawerClose} type="button" aria-label="Close navigation" onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button></div>
+        <div className="rail-drawer-header">{brand}<button ref={drawerClose} type="button" aria-label="Close navigation" onClick={() => drawer.current?.close()}><SidebarIcon name="close" /></button></div>
         {links}
         <div className="rail-footer" onClick={event => {
           if (event.target instanceof Element && event.target.closest("button")) drawer.current?.close();

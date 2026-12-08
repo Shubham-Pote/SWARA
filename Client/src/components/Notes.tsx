@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { ArrowLeft, ArrowRight, Feather, Search, Star, X } from "lucide-react";
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import { motion, useReducedMotion } from "motion/react";
 import { ApiError, type Language } from "../lib/companion";
 import { deleteNote, matchesNote, noteExcerpt, starNote, type Note } from "../lib/notes";
@@ -43,7 +43,7 @@ export default function Notes(props: Props) {
     <section className="folio folio-guest" aria-labelledby="workspace-title">
       <p>Sign in to save writing, vocabulary, and notes from your readings.</p>
       <button className="swara-action" onClick={props.onSignIn}>
-        Sign in <ArrowRight aria-hidden="true" />
+        Sign in <WorkspaceIcon name="arrow" />
       </button>
     </section>
   );
@@ -229,7 +229,7 @@ function Book({
         {savedIds.has(n._id) && <button id={"star-" + n._id} className="folio-star" type="button"
           aria-label={`Star note: ${n.title}`} aria-pressed={!!n.starred} disabled={busy || !!local?.pending}
           onClick={() => void action(n._id, false)}>
-          <Star fill={n.starred ? "currentColor" : "none"} aria-hidden="true" />
+          <WorkspaceIcon name="star" filled={!!n.starred} />
         </button>}
       </li>
     );
@@ -287,7 +287,7 @@ function Book({
       <motion.section className="swara-paper writing-sheet folio-page" {...transition}>
         <header className="sheet-tools">
           <button onClick={closeReview}>
-            <ArrowLeft /> Notebook
+            <WorkspaceIcon name="back" /> Notebook
           </button>
         </header>
         <div className="sheet-content review-content">
@@ -304,9 +304,9 @@ function Book({
                 {noteExcerpt(reviewing)}
               </p>
               <div className="review-actions">
-                {review.index > 0 && <button onClick={() => { setReview({ ...review, index: review.index - 1 }); reveal(false); }}><ArrowLeft aria-hidden="true" /> Previous</button>}
+                {review.index > 0 && <button onClick={() => { setReview({ ...review, index: review.index - 1 }); reveal(false); }}><WorkspaceIcon name="back" /> Previous</button>}
                 <button onClick={() => { setReview({ ...review, index: review.index + 1 }); reveal(false); }}>
-                  {review.index + 1 === review.notes.length ? "Finish review" : "Next note"} <ArrowRight aria-hidden="true" />
+                  {review.index + 1 === review.notes.length ? "Finish review" : "Next note"} <WorkspaceIcon name="arrow" />
                 </button>
                 <a href={"#page-" + reviewing._id} onClick={event => {
                   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -334,7 +334,7 @@ function Book({
       <div className="folio-controls">
         {!!sorted.length && (
           <div className="folio-search">
-            <Search aria-hidden="true" />
+            <WorkspaceIcon name="search" />
             <input
               ref={searchInput}
               type="search"
@@ -354,13 +354,13 @@ function Book({
                   searchInput.current?.focus();
                 }}
               >
-                <X aria-hidden="true" />
+                <WorkspaceIcon name="close" />
               </button>
             )}
           </div>
         )}
         <button className="swara-action" id="write-note" onClick={create}>
-          <Feather aria-hidden="true" /> New note
+          <WorkspaceIcon name="quill" /> New note
         </button>
       </div>
       {!!sorted.length && <div className="folio-filter-bar">
@@ -376,7 +376,7 @@ function Book({
           reveal(false);
           window.scrollTo(0, 0);
         }}>
-          {filter === "Vocabulary" ? "Review vocabulary" : "Review starred"} <ArrowRight aria-hidden="true" />
+          {filter === "Vocabulary" ? "Review vocabulary" : "Review starred"} <WorkspaceIcon name="arrow" />
         </button>}
       </div>}
       {error && <p className="folio-feedback" role="alert">{error}</p>}
@@ -387,7 +387,7 @@ function Book({
           <h2>Your first page</h2>
           <p>Write a phrase you want to use again, or collect a word from your next reading.</p>
           <a href="/reading" onClick={event => onRead(event)}>
-            Open Reading Desk <ArrowRight />
+            Open Reading Desk <WorkspaceIcon name="arrow" />
           </a>
         </div>
       ) : !visible.length ? (
@@ -396,7 +396,7 @@ function Book({
           <p>{query.trim() ? "Try another word or change the filter." : filter === "Starred"
             ? "Star a note to find it here and review it later."
             : "Save a word from Reading Desk or set a note’s topic to Vocabulary."}</p>
-          {!query.trim() && filter === "Vocabulary" && <a href="/reading" onClick={event => onRead(event)}>Open Reading Desk <ArrowRight aria-hidden="true" /></a>}
+          {!query.trim() && filter === "Vocabulary" && <a href="/reading" onClick={event => onRead(event)}>Open Reading Desk <WorkspaceIcon name="arrow" /></a>}
         </div>
       ) : (
         <div className="swara-paper folio-pages">

@@ -9,6 +9,32 @@ export const pagePaths = {
   japanese: "/companion/akira",
 } as const;
 
+export const accountPaths = { signIn: "/sign-in", signUp: "/sign-up" } as const;
+export type AccountMode = keyof typeof accountPaths;
+
+export function accountModeAt(pathname: string): AccountMode | undefined {
+  const path = pathname.replace(/\/$/, "");
+  if (path === accountPaths.signIn) return "signIn";
+  if (path === accountPaths.signUp) return "signUp";
+}
+
+export function accountDestination(value: string | null): string {
+  const origin = "https://swara.invalid";
+  if (!value?.startsWith("/")) return pagePaths.dashboard;
+  try {
+    const target = new URL(value, origin);
+    if (target.origin === origin && pageAt(target.pathname) !== "not-found") {
+      return target.pathname + target.search + target.hash;
+    }
+  } catch { /* Malformed destinations fall back to Dashboard. */ }
+  return pagePaths.dashboard;
+}
+
+export function accountPath(mode: AccountMode, destination: string) {
+  const next = accountDestination(destination);
+  return next === pagePaths.dashboard ? accountPaths[mode] : `${accountPaths[mode]}?${new URLSearchParams({ next })}`;
+}
+
 export type Page = keyof typeof pagePaths;
 type Route = Page | "not-found";
 

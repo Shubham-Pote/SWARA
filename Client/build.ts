@@ -1,7 +1,7 @@
 import tailwind from "bun-plugin-tailwind";
 import { copyFile, cp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
-import { pagePaths } from "./src/lib/navigation";
+import { accountPaths, pagePaths } from "./src/lib/navigation";
 
 const outdir = path.join(process.cwd(), "dist");
 await rm(outdir, { recursive: true, force: true });
@@ -16,9 +16,9 @@ const result = await Bun.build({
   splitting: true,
   target: "browser",
   publicPath: "/",
-  sourcemap: "linked",
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),
+    SWARA_STATIC_BUILD: "true",
     SWARA_API_BASE: JSON.stringify(process.env.BUN_PUBLIC_API_BASE || "/api"),
   },
 });
@@ -28,7 +28,7 @@ for (const output of result.outputs) {
 }
 
 await cp("Characters", path.join(outdir, "Characters"), { recursive: true });
-for (const route of Object.values(pagePaths)) {
+for (const route of [...Object.values(pagePaths), ...Object.values(accountPaths)]) {
   const folder = path.join(outdir, route.slice(1));
   await mkdir(folder, { recursive: true });
   await copyFile(path.join(outdir, "index.html"), path.join(folder, "index.html"));

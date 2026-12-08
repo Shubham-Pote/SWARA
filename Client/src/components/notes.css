@@ -15,29 +15,25 @@
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
-.folio :is(button, a):not(:where(.swara-action)) {
+.folio :is(button, a):not(:where(.swara-action, .workspace-back, .workspace-icon-action)) {
   display: inline-flex;
   gap: var(--swara-gap);
   align-items: center;
   min-height: var(--swara-control);
   padding: 6px 10px;
   color: inherit;
-  background: transparent;
+  background-color: var(--swara-control-fill, transparent);
   border: 0;
   border-radius: var(--swara-radius-control);
   text-decoration: none;
   font:
     650 var(--swara-size-control) var(--swara-font-ui);
 }
-.folio :is(button, a):not(:where(.swara-action)):hover {
-  background: var(--swara-ui-hover);
-}
 .folio svg {
   width: var(--swara-icon);
   height: var(--swara-icon);
   flex: none;
 }
-.sheet-tools,
 .sheet-footer,
 .sheet-save,
 .review-actions {
@@ -66,7 +62,7 @@
 .folio-filters { gap: 2px 5px; }
 .folio .folio-filters button[aria-pressed="true"] {
   color: var(--swara-ui-accent);
-  background: var(--swara-ui-wash);
+  background-color: var(--swara-control-fill, var(--swara-ui-wash));
   box-shadow: inset 0 -2px var(--swara-ui-accent);
 }
 .folio .folio-review { color: var(--swara-ui-accent); }
@@ -151,9 +147,6 @@
   border-radius: 6px;
   padding: 10px 8px;
 }
-.folio-group a:is(:hover, :focus-visible) {
-  background: var(--swara-ui-wash);
-}
 .folio-note-text {
   min-width: 0;
   flex: 1;
@@ -218,15 +211,35 @@
   color-scheme: light;
 }
 .sheet-content { padding: clamp(20px,3vw,42px) var(--sheet-inset); }
-.sheet-tools,
 .sheet-footer {
   padding: 5px var(--sheet-inset);
-  border-bottom: 1px solid var(--swara-ui-line);
 }
-.sheet-tools { position: sticky; top: 0; z-index: 2; background: var(--swara-paper); }
-.sheet-save { flex: 1; justify-content: center; min-width: 0; gap: 2px 8px; }
-.sheet-save[data-attention] { flex-basis: 100%; order: 1; justify-content: flex-start; padding: 0 0 4px 10px; }
-.sheet-save button, .sheet-save [role="alert"] { color: var(--swara-paper-accent); }
+.sheet-tools {
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: var(--swara-control) minmax(0, 1fr) var(--swara-control);
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  pointer-events: none;
+}
+.sheet-tools > * { pointer-events: auto; }
+.sheet-tools :is(.workspace-back, .workspace-icon-action) svg { width: 21px; height: 21px; }
+.sheet-star { grid-column: 3; grid-row: 1; }
+.sheet-star button:disabled { opacity: .55; }
+.sheet-save { grid-column: 2; justify-content: center; min-width: 0; gap: 2px 8px; }
+.sheet-save[data-attention] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--swara-radius-control);
+  background: var(--swara-glass);
+}
+.sheet-save button { color: var(--swara-ui-accent); }
+.sheet-save [role="alert"] { color: var(--swara-ui-error); overflow-wrap: anywhere; }
 .save-status {
   font-size: 13px;
   color: var(--swara-ui-muted);
@@ -235,7 +248,13 @@
   gap: 5px;
   overflow-wrap: anywhere;
 }
-.sheet-content h2, .folio-welcome h2 {
+.save-status:empty { display: none; }
+.sheet-save:not([data-attention]) .save-status {
+  padding: 4px 8px;
+  border-radius: var(--swara-radius-control);
+  background: var(--swara-glass);
+}
+.sheet-content h1, .sheet-content h2, .folio-welcome h2 {
   font-size: clamp(32px, 4vw, 55px);
 }
 .sheet-heading {
@@ -340,22 +359,9 @@
   box-shadow: inset 0 1px var(--swara-paper-accent);
   caret-color: var(--swara-paper-accent);
 }
-.app-shell[data-page="notes"]:has(.note-composer-sheet) .workspace-header .language-switch { display: none; }
+.app-shell[data-page="notes"]:has(.note-composer-sheet) .workspace-header { display: none; }
 @media (forced-colors: active) {
   .sheet-content .sheet-body:focus-visible { border-top: 2px solid Highlight; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .folio :is(button, a) {
-    transition:
-      background-color 150ms ease,
-      box-shadow 150ms ease;
-  }
-  .folio .folio-review svg {
-    transition: transform 150ms ease;
-  }
-  .folio-review:is(:hover, :focus-visible) svg {
-    transform: translateX(3px);
-  }
 }
 .folio-confirm {
   margin: auto;
@@ -364,9 +370,3 @@
 }
 .folio-confirm h2 { margin-bottom: 14px; font-size: 26px; }
 .folio-confirm-actions { display: flex; flex-wrap: wrap; gap: var(--swara-gap); }
-@media (max-width: 700px), (hover: none) {
-  .sheet-tools {
-    gap: 4px;
-  }
-  .sheet-save { justify-content: flex-end; }
-}

@@ -6,6 +6,26 @@ export function alignedCharacter(alignment: NonNullable<AudioChunk["alignment"]>
     ? alignment.characters[index] ?? "" : "";
 }
 
+// One timing block can describe several consecutive PCM buffers.
+export function createSpeechTiming() {
+  let alignment: AudioChunk["alignment"] = null;
+  let offset = 0;
+  return (chunk: AudioChunk, duration: number) => {
+    if (chunk.segmentStart || chunk.alignment?.characters.length) {
+      alignment = chunk.alignment;
+      offset = 0;
+    }
+    const timing = alignment;
+    const from = offset;
+    offset += duration;
+    return (seconds: number) => {
+      const time = from + seconds;
+      if (!timing || time >= (timing.endSeconds.at(-1) ?? 0)) return undefined;
+      return alignedCharacter(timing, time);
+    };
+  };
+}
+
 export function createPlayback() {
   const context = new AudioContext();
   const analyser = context.createAnalyser();
@@ -16,7 +36,8 @@ export function createPlayback() {
   let start = 0;
   let end = 0;
   let sequence = 0;
-  const timings = new Map<AudioBufferSourceNode, { start: number; alignment: NonNullable<AudioChunk["alignment"]> }>();
+  const scheduleTiming = createSpeechTiming();
+  const timings = new Map<AudioBufferSourceNode, { start: number; end: number; character: (time: number) => string | undefined }>();
 
   return {
     ready: context.resume(),
@@ -36,16 +57,16 @@ export function createPlayback() {
       source.onended = () => { sources.delete(source); timings.delete(source); source.disconnect(); };
       const now = context.currentTime;
       if (end <= now) start = end = now + 0.055;
-      if (chunk.alignment) timings.set(source, { start: end, alignment: chunk.alignment });
+      timings.set(source, { start: end, end: end + buffer.duration, character: scheduleTiming(chunk, buffer.duration) });
       source.start(end);
       end += buffer.duration;
     },
     active: () => sources.size > 0,
     playing: () => sources.size > 0 && context.state === "running" && context.currentTime >= start && context.currentTime < end,
     letter() {
-      for (const { start, alignment } of timings.values()) {
-        const character = alignedCharacter(alignment, context.currentTime - start);
-        if (character) return character;
+      const now = context.currentTime;
+      for (const { start, end, character } of timings.values()) {
+        if (now >= start && now < end) return character(now - start);
       }
       return "";
     },

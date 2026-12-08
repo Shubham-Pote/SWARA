@@ -18,6 +18,33 @@ export async function loadDashboard(token: string, language: Language, signal: A
   return (await request(`/dashboard/${language}`, { signal }, token)).json();
 }
 
+export function watchDashboardDay(onDayChange: () => void) {
+  const dayMs = 86_400_000;
+  let day = Math.floor(Date.now() / dayMs);
+  let timer: number | undefined;
+
+  function sync() {
+    window.clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const currentDay = Math.floor(now / dayMs);
+    if (currentDay !== day) {
+      day = currentDay;
+      onDayChange();
+    }
+    timer = window.setTimeout(sync, (currentDay + 1) * dayMs - now);
+  }
+
+  sync();
+  document.addEventListener("visibilitychange", sync);
+  window.addEventListener("focus", sync);
+  return () => {
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", sync);
+    window.removeEventListener("focus", sync);
+  };
+}
+
 const weekday = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 const fullDay = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 

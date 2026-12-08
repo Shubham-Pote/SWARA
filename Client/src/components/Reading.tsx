@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowRight, BookOpen, Clock3 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import { Button } from "./ui/button";
-import { ArticleReader } from "./ArticleReader";
+import { ArticleReader, ReadingBack } from "./ArticleReader";
 import { ApiError, type Language } from "../lib/companion";
 import {
   assignReading, loadReadingShelf,
@@ -10,6 +9,7 @@ import {
 } from "../lib/reading";
 import { readingPath, validReadingId } from "../lib/navigation";
 import "./reading.css";
+import { ReadingHistory, ReadingStart } from "./ReadingDesk";
 
 type ReadingProps = {
   articleId: string | null;
@@ -27,7 +27,20 @@ type ReadingProps = {
   onDiscuss: (article: ReadingArticle, addPrompt: boolean) => boolean;
 };
 
-const completedDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+export type ReadingStartProps = {
+  language: Language;
+  heading?: string;
+  article?: ReadingArticle;
+  actions?: ReactNode;
+  feedback?: ReactNode;
+  children?: ReactNode;
+};
+
+export type ReadingHistoryProps = {
+  history: ReadingShelf["completedArticles"];
+  totalCompleted: number;
+  onFollow: ReadingProps["onFollow"];
+};
 
 export default function Reading(props: ReadingProps) {
   const { articleId, token, restoring, accountUnavailable, language, onSignIn, onFollow } = props;
@@ -37,32 +50,24 @@ export default function Reading(props: ReadingProps) {
       onSwitchLanguage={props.onSwitchLanguage} switching={props.switching} />;
   }
   if (articleId) return <section className="reading-wrap" aria-labelledby="reading-link-title">
+    <ReadingBack onBack={onFollow} />
     <section className="reading-message" aria-busy={restoring}>
-      <h2 id="reading-link-title">Open this reading</h2>
+      <h1 id="reading-link-title">Open this reading</h1>
       {restoring ? <p role="status">Restoring your account…</p> : !accountUnavailable && <>
         <p>Sign in to view the passage and its study notes.</p>
-        <Button className="swara-action reading-button" onClick={onSignIn}>Sign in to open this reading <ArrowRight aria-hidden="true" /></Button>
+        <Button className="swara-action reading-button" onClick={onSignIn}>Sign in to open this reading <WorkspaceIcon name="arrow" /></Button>
       </>}
     </section>
   </section>;
 
   return <section className="reading-wrap reading-desk" aria-labelledby="workspace-title">
       {token ? <ReadingShelfView {...props} token={token} /> : !accountUnavailable &&
-        <ReadingStart>
-          {restoring ? <p role="status">Restoring your account…</p> : <>
-            <p>Read at your own pace, with English available when you need it.</p>
-            <Button className="swara-action reading-button" onClick={onSignIn}>Sign in to read <ArrowRight aria-hidden="true" /></Button>
-          </>}
+        <ReadingStart language={language} heading="A passage at your own pace" actions={!restoring &&
+          <Button className="swara-action reading-button" onClick={onSignIn}>Sign in to read <WorkspaceIcon name="arrow" /></Button>}>
+          {restoring ? <p role="status">Restoring your account…</p>
+            : <p>Read in {language === "spanish" ? "Spanish" : "Japanese"}, with English available when you need it.</p>}
         </ReadingStart>}
   </section>;
-}
-
-function ReadingStart({ children }: { children: ReactNode }) {
-  const reduced = useReducedMotion();
-  return <motion.div className="reading-start"
-    initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .22 }}>
-    {children}
-  </motion.div>;
 }
 
 function ReadingShelfView({ token, language, onExpired, onOpen, onFollow }: ReadingProps & { token: string }) {
@@ -115,55 +120,32 @@ function ReadingShelfView({ token, language, onExpired, onOpen, onFollow }: Read
     }
   }
 
-  if (loadError) return <section className="reading-message">
-    <h2>Readings unavailable</h2><p role="alert">{loadError}</p>
-    <Button className="swara-action reading-button" onClick={() => refresh(value => value + 1)}>Try again</Button>
-  </section>;
-  if (!shelf) return <ReadingStart><p role="status">Loading your readings…</p></ReadingStart>;
+  if (loadError) return <ReadingStart language={language} heading="Readings unavailable"
+    actions={<Button className="swara-action reading-button" onClick={() => refresh(value => value + 1)}>Try again</Button>}>
+    <p role="alert">{loadError}</p>
+  </ReadingStart>;
+  if (!shelf) return <ReadingStart language={language}><p role="status">Loading your readings…</p></ReadingStart>;
 
   const current = shelf.currentArticle;
   const first = shelf.totalCompleted === 0;
   const history = [...shelf.completedArticles].sort((a, b) =>
     (Date.parse(b.progress.completedAt ?? "") || 0) - (Date.parse(a.progress.completedAt ?? "") || 0));
   return <>
-    {current ? <ReadingStart>
-      <h2 lang="en">{current.article.title}</h2>
-      {current.article.preview && <p>{current.article.preview}</p>}
-      <div className="reading-start-actions">
+    {current ? <ReadingStart language={language} article={current.article} actions={
         <Button asChild className="swara-action reading-button"><a href={readingPath(current.article._id)} onClick={event => onFollow(event, current.article._id)}>
-          {current.progress.status === "reading" ? "Continue reading" : "Start reading"} <ArrowRight aria-hidden="true" />
+          {current.progress.status === "reading" ? "Continue reading" : "Start reading"} <WorkspaceIcon name="arrow" />
         </a></Button>
-        <span className="reading-duration"><Clock3 size={15} aria-hidden="true" /> {current.article.estimatedReadTime} min</span>
-      </div>
-    </ReadingStart> : <ReadingStart>
-      <p>{first ? "Start with a short passage at your level." : "You’re ready for another passage."}</p>
-      <div className="reading-start-actions">
+      } /> : <ReadingStart language={language} heading={first ? "Your first passage" : "Your next passage"}
+        feedback={assignError && <p className="reading-error" role="alert">{assignError}</p>} actions={<>
         <Button className="swara-action reading-button" onClick={openNext} aria-busy={loadingReading} aria-disabled={loadingReading}>
           {assignError ? "Try again" : first ? "Start first passage" : "Get next passage"}
-          {loadingReading ? <span className="reading-page-turn" aria-hidden="true"><BookOpen /></span> : <ArrowRight aria-hidden="true" />}
+          <WorkspaceIcon name={loadingReading ? "reading" : "arrow"} />
         </Button>
         <span className="reading-status" role="status">{loadingReading ? "Preparing your reading…" : ""}</span>
-      </div>
-      {assignError && <p className="reading-error" role="alert">{assignError}</p>}
+      </>}>
+      {first && <p>Start with a short passage at your level.</p>}
     </ReadingStart>}
 
-    <section className="reading-history" aria-labelledby="reading-history-title">
-      <header className="reading-history-head">
-        <h2 id="reading-history-title">Completed readings</h2>
-        {shelf.totalCompleted > 0 && <p>{shelf.totalCompleted} finished</p>}
-      </header>
-      {history.length ? <ul className="reading-history-list">
-        {history.map(({ article, progress }) => <li key={article._id}>
-          <a href={readingPath(article._id)} onClick={event => onFollow(event, article._id)}>
-            <BookOpen size={18} aria-hidden="true" />
-            <span><strong lang="en">{article.title}</strong>{progress.completedAt && Number.isFinite(Date.parse(progress.completedAt)) &&
-              <time dateTime={progress.completedAt}>{completedDate.format(new Date(progress.completedAt))}</time>}</span>
-            {typeof progress.quizScore === "number" && !!article.comprehensionQuestions?.length &&
-              <span className="reading-score"><span className="sr-only">Quiz score </span>{progress.quizScore}%</span>}
-            <ArrowRight size={17} aria-hidden="true" />
-          </a>
-        </li>)}
-      </ul> : <p className="reading-history-empty">Finished passages and quiz scores will appear here.</p>}
-    </section>
+    <ReadingHistory history={history} totalCompleted={shelf.totalCompleted} onFollow={onFollow} />
   </>;
 }

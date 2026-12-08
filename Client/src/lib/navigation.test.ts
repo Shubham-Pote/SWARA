@@ -1,5 +1,15 @@
 import { expect, test } from "bun:test";
-import { pageAt, pagePaths, readingArticleAt, readingPath, roomFor, validReadingId } from "./navigation";
+import { accountDestination, accountModeAt, accountPath, pageAt, pagePaths, readingArticleAt, readingPath, roomFor, validReadingId } from "./navigation";
+
+test("account routes preserve workspace deep links and reject external and circular destinations", () => {
+  const target = "/reading/61f0717d1fa9df03ec708122?view=passage#vocabulary";
+  const route = new URL(accountPath("signUp", target), "https://swara.test");
+  expect(accountModeAt(route.pathname)).toBe("signUp");
+  expect(accountDestination(route.searchParams.get("next"))).toBe(target);
+  for (const invalid of ["//example.com/notes", "/\\example.com/notes", "https://example.com/notes", "/sign-up", "/missing"]) {
+    expect(accountDestination(invalid)).toBe(pagePaths.dashboard);
+  }
+});
 
 test("dashboard, picker, and character rooms have distinct deep links", () => {
   expect(pageAt("/")).toBe("dashboard");

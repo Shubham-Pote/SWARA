@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "./ui/button";
 import { ApiError } from "../lib/companion";
@@ -93,7 +93,7 @@ export function ReadingQuiz({ article, progress, token, onExpired, onBack, onDis
       <p className="reading-discussion-prompt">{readingDiscussionPrompt(article)}</p>
       <div className="reading-actions">
         <Button type="button" className="swara-action reading-button" onClick={() => setHandoffError(!onDiscuss(true))}>
-          <MessageCircle aria-hidden="true" /> {hasDraft ? "Add prompt and open chat" : `Discuss with ${companion}`}
+          <WorkspaceIcon name="chat" /> {hasDraft ? "Add prompt and open chat" : `Discuss with ${companion}`}
         </Button>
         {hasDraft && <button type="button" className="reading-tool" onClick={() => onDiscuss(false)}>Open my draft</button>}
         <a className="reading-tool" href={pagePaths.reading} onClick={onBack}>Reading Desk</a>
@@ -115,7 +115,7 @@ export function ReadingQuiz({ article, progress, token, onExpired, onBack, onDis
       <div className="reading-actions">
         <Button type="submit" className="swara-action reading-button" disabled={busy || answered !== questions.length}>
           {busy ? "Saving answers…" : result ? "Try again" : questions.length ? "Check answers" : "Mark complete"}
-          <ArrowRight aria-hidden="true" />
+          <WorkspaceIcon name="arrow" />
         </Button>
         {questions.length > 0 && <span>{answered} of {questions.length} answered</span>}
       </div>

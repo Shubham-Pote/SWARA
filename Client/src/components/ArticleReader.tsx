@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { ArrowLeft, BookmarkPlus, Check, Clock3, Languages, X } from "lucide-react";
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { WorkspaceIcon } from "./WorkspaceIcon";
+import { motion, useReducedMotion } from "motion/react";
 import { Button } from "./ui/button";
 import { ReadingQuiz } from "./ReadingQuiz";
 import { ApiError, type Language } from "../lib/companion";
@@ -69,7 +69,7 @@ export function ArticleReader({ articleId, token, language, onExpired, ...action
   return <section className="reading-wrap" aria-labelledby="reader-status-title">
     <ReadingBack onBack={actions.onBack} />
     <section className="reading-message" aria-busy={loading}>
-      <h2 id="reader-status-title">{loading ? "Opening your reading" : otherLanguage ? `A ${readingNames[otherLanguage]} reading` : "Reading unavailable"}</h2>
+      <h1 id="reader-status-title">{loading ? "Opening your reading" : otherLanguage ? `A ${readingNames[otherLanguage]} reading` : "Reading unavailable"}</h1>
       {loading ? <p role="status">Loading the passage and its study notes…</p> : otherLanguage ?
         <p>Switch your practice language to open this passage.</p> :
         <p role="alert">{valid ? error : "This reading link is invalid."}</p>}
@@ -99,7 +99,6 @@ function ReadingPassage({ article, progress, token, onBack, onExpired, onDiscuss
   const dialog = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const indicator = useRef<HTMLProgressElement>(null);
   const toolbar = useRef<HTMLElement>(null);
   const translationAnchor = useRef<{ paragraph: Element; top: number } | null>(null);
   const reduced = useReducedMotion();
@@ -121,15 +120,13 @@ function ReadingPassage({ article, progress, token, onBack, onExpired, onDiscuss
   const hasEnglish = passages.some(passage => passage.translations.length) || additionalEnglish.length > 0;
   const hasNotes = !!(article.vocabulary?.length || article.grammarPoints?.length || readingContext(article).length);
   const hasHighlightedWords = vocabularyPassages.some(passage => passage.parts.some(part => part.entry));
-  const { scrollYProgress } = useScroll({ target: text, offset: ["start 85%", "end 85%"] });
+  const hasExercise = !!article.comprehensionQuestions?.length;
+  const exerciseLabel = hasExercise ? "Go to exercise" : "Finish reading";
   useEffect(() => {
     if (document.activeElement === document.body || document.activeElement?.id === "main") {
       heading.current?.focus({ preventScroll: true });
     }
   }, []);
-  useMotionValueEvent(scrollYProgress, "change", value => {
-    if (indicator.current) indicator.current.value = Math.round(value * 100);
-  });
   useEffect(() => {
     if (selectedWord && !dialog.current?.open) dialog.current?.showModal();
   }, [selectedWord]);
@@ -178,21 +175,22 @@ function ReadingPassage({ article, progress, token, onBack, onExpired, onDiscuss
     initial={reduced ? false : { opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .22 }}>
     <nav ref={toolbar} className="reading-reader-tools" aria-label="Reading tools">
       <ReadingBack onBack={onBack} />
-      <div className="reading-tool-list">
-        {hasEnglish && <button type="button" className="reading-tool reading-translate" aria-pressed={showEnglish}
+      {(hasEnglish || progress) && <div className="workspace-icon-group" role="group" aria-label="Passage actions">
+        {hasEnglish && <button type="button" className="workspace-icon-action" aria-label="English translation" aria-pressed={showEnglish}
+          title={showEnglish ? "Hide English translation" : "Show English translation"}
           aria-controls="reading-passage" onClick={toggleEnglish}>
-          <Languages size={16} aria-hidden="true" /> English
+          <WorkspaceIcon name="translate" size={21} />
         </button>}
-        {hasNotes && <a className="reading-tool" href="#reading-notes-title" aria-label="Study notes">Notes</a>}
-        {progress && <a className="reading-tool" href="#reading-quiz-title">{article.comprehensionQuestions?.length ? "Exercise" : "Finish"}</a>}
-      </div>
-      <progress className="reading-position" ref={indicator} value={0} max={100} aria-label="Passage progress" />
+        {progress && <a className="workspace-icon-action" href="#reading-quiz-title" aria-label={exerciseLabel} title={exerciseLabel}>
+          {hasExercise ? <WorkspaceIcon name="exercise" size={21} /> : <WorkspaceIcon name="check" size={21} />}
+        </a>}
+      </div>}
     </nav>
 
     <div className="reading-spread">
       <article className="swara-paper reading-paper" aria-labelledby="article-title">
         <header className="reading-paper-head">
-          <h2 id="article-title" ref={heading} lang="en" tabIndex={-1}>{article.title}</h2>
+          <h1 id="article-title" ref={heading} lang="en" tabIndex={-1}>{article.title}</h1>
           <ReadingMetadata article={article} />
         </header>
         <div ref={text} id="reading-passage" className="reading-passage" tabIndex={-1}>
@@ -224,7 +222,7 @@ function ReadingPassage({ article, progress, token, onBack, onExpired, onDiscuss
       onClick={event => { if (!savingWord && event.target === event.currentTarget) dialog.current?.close(); }}>
       {selectedWord && <>
         <button type="button" className="dialog-close" aria-label="Close word meaning" disabled={savingWord} onClick={() => dialog.current?.close()}>
-          <X size={20} aria-hidden="true" />
+          <WorkspaceIcon name="close" size={20} />
         </button>
         <h2 id="reading-word-title" lang={locale}>{selectedWord.word}</h2>
         <p>{selectedWord.definition}</p>
@@ -232,8 +230,8 @@ function ReadingPassage({ article, progress, token, onBack, onExpired, onDiscuss
         {selectedWord.contextSentence && <blockquote lang={locale}>{selectedWord.contextSentence}</blockquote>}
         <Button className="swara-action reading-button reading-save-word" aria-busy={savingWord} aria-disabled={savingWord || savedWords.has(selectedWord)}
           onClick={() => void saveWord(selectedWord)}>
-          {savedWords.has(selectedWord) ? <><Check aria-hidden="true" /> Saved to notebook</>
-            : <><BookmarkPlus aria-hidden="true" /> {savingWord ? "Saving…" : "Save to notebook"}</>}
+          {savedWords.has(selectedWord) ? <><WorkspaceIcon name="check" /> Saved to notebook</>
+            : <><WorkspaceIcon name="saveWord" /> {savingWord ? "Saving…" : "Save to notebook"}</>}
         </Button>
         <span className="sr-only" role="status">{savedWords.has(selectedWord) ? "Word saved to your notebook." : ""}</span>
         {saveError && <p className="access-error" role="alert">{saveError}</p>}
@@ -286,12 +284,12 @@ function ReadingMetadata({ article }: { article: ReadingArticle }) {
   return <ul className="reading-meta" aria-label="About this reading">
     <li>{readingFormats[article.contentType]}</li>
     <li>{article.difficulty}</li>
-    <li><Clock3 size={14} aria-hidden="true" /> {article.estimatedReadTime} min</li>
+    <li><WorkspaceIcon name="clock" size={14} /> {article.estimatedReadTime} min</li>
   </ul>;
 }
 
-function ReadingBack({ onBack }: { onBack: ReaderProps["onBack"] }) {
-  return <a href={pagePaths.reading} className="reading-back" aria-label="Back to Reading Desk" onClick={onBack}>
-    <ArrowLeft size={16} aria-hidden="true" /> Desk
+export function ReadingBack({ onBack }: { onBack: ReaderProps["onBack"] }) {
+  return <a href={pagePaths.reading} className="workspace-back" aria-label="Back to Reading Desk" title="Back to Reading Desk" onClick={onBack}>
+    <WorkspaceIcon name="back" size={21} />
   </a>;
 }

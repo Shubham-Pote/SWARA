@@ -3,14 +3,15 @@ import type { Performance } from "./companion";
 export const conversationIdleMs = 45_000;
 
 export type AvatarModel = "Maria" | "Akira";
-export type StageState = Performance["phase"] | "speaking" | "attentive";
+export type StageState = Performance["phase"] | "speaking" | "attentive" | "typing";
 export type Acting = {
   mode: "default" | "interaction";
   state: StageState;
+  cueUntil: number;
   cue: string;
   mood: string;
   level: () => number;
-  letter: () => string;
+  letter: () => string | undefined;
 };
 
 const activities = {
@@ -82,4 +83,32 @@ export function createIdlePerformance(
       weight: edge * edge * (3 - 2 * edge),
     };
   };
+}
+
+// Preserve velocity when a gesture is interrupted partway through its stroke.
+export function poseSpring(rate: number) {
+  let value = 0, velocity = 0;
+  return (target: number, dt: number) => {
+    const gap = value - target;
+    const slope = velocity + rate * gap;
+    const decay = Math.exp(-rate * dt);
+    value = target + (gap + slope * dt) * decay;
+    velocity = (velocity - rate * slope * dt) * decay;
+    return value;
+  };
+}
+
+export function mouthShape(character: string | undefined) {
+  // Untimed audio and unreadable glyphs use a neutral, level-driven opening.
+  if (character === undefined) return "aa";
+  if (!character || /^[\s\p{P}]+$/u.test(character)) return "";
+  const base = character.normalize("NFD")[0]!.toLowerCase();
+  const kana = base >= "ァ" && base <= "ヶ"
+    ? String.fromCharCode(base.charCodeAt(0) - 0x60) : base;
+  if ("iいぃきしちにひみりゐ".includes(kana)) return "ih";
+  if ("uうぅくすつぬふむゆゅる".includes(kana)) return "ou";
+  if ("eえぇけせてねへめれゑ".includes(kana)) return "ee";
+  if ("oおぉこそとのほもよょろを".includes(kana)) return "oh";
+  if ("bmpんっ".includes(kana)) return "";
+  return "aa";
 }
