@@ -15,6 +15,7 @@ import { readingDiscussionPrompt, type ReadingArticle } from "./lib/reading";
 import { appendToDraft } from "./lib/conversationDraft";
 import "./index.css";
 import "./shell.css";
+import { LandingPage } from "./components/LandingPage";
 
 const tokenKey = "swara.companion.token";
 const languageKey = "swara.practice.language";
@@ -56,6 +57,7 @@ export function App() {
   const language = profile?.currentLanguage ?? guestLanguage;
   const activeLanguage = roomFor(page) ?? language;
   const restoring = !!token && !profile && !accountNotice;
+  const landing = pathname === "/" && !token && !accountNotice;
   const accountUnavailable = !!token && !profile && !restoring;
   const recovery = pathname.startsWith("/companion/") ? "companion" : "dashboard";
 
@@ -69,7 +71,7 @@ export function App() {
   }, []);
 
   useLayoutEffect(() => {
-    const title = !profile || accountMode ? (accountMode === "signUp" ? "Create an account" : "Sign in")
+    const title = landing ? "Practice Spanish and Japanese" : !profile || accountMode ? (accountMode === "signUp" ? "Create an account" : "Sign in")
       : page === "dashboard" ? "Dashboard" : page === "reading" ? "Reading Desk" : page === "notes" ? "Notebook"
       : page === "companion" ? "Choose your companion" : page === "not-found" ? "Page unavailable" : "Companion Room";
     document.title = `${title} · SWARA`;
@@ -77,15 +79,15 @@ export function App() {
     previousPath.current = pathname;
     window.scrollTo(0, 0);
     main.current?.focus({ preventScroll: true });
-  }, [accountMode, page, pathname, profile]);
+  }, [accountMode, landing, page, pathname, profile]);
 
   useLayoutEffect(() => {
     if (profile && accountMode) window.history.replaceState(null, "", destination);
-    else if (!token && !accountMode) {
+    else if (!token && !accountMode && !landing) {
       window.history.replaceState(null, "", accountPath("signIn", route + location.hash));
     } else return;
     setRoute(location.pathname + location.search);
-  }, [accountMode, destination, profile, route, token]);
+  }, [accountMode, destination, landing, profile, route, token]);
 
   function navigate(next: Page, nextArticle?: string, fromSidebar = false) {
     const nextPath = next === "reading" && nextArticle ? readingPath(nextArticle) : pagePaths[next];
@@ -233,6 +235,7 @@ export function App() {
     setAccountNotice("");
   }
 
+  if (landing) return <LandingPage />;
   if (!profile || accountMode) {
     const mode = accountMode ?? "signIn";
     return <AccountPage key={mode} mode={mode} language={roomFor(pageAt(destination.split(/[?#]/)[0]!)) ?? activeLanguage}

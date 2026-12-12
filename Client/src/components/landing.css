@@ -1,0 +1,778 @@
+﻿@font-face {
+  font-family: Newsreader;
+  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Klee;
+  src: url("../../node_modules/@fontsource/klee-one/files/klee-one-111-400-normal.woff2");
+  unicode-range: U+5149;
+  font-display: swap;
+}
+@font-face {
+  font-family: Klee;
+  src: url("../../node_modules/@fontsource/klee-one/files/klee-one-113-400-normal.woff2");
+  unicode-range: U+5DDD, U+5411;
+  font-display: swap;
+}
+@font-face {
+  font-family: Klee;
+  src: url("../../node_modules/@fontsource/klee-one/files/klee-one-117-400-normal.woff2");
+  unicode-range: U+898B;
+  font-display: swap;
+}
+@font-face {
+  font-family: Klee;
+  src: url("../../node_modules/@fontsource/klee-one/files/klee-one-119-400-normal.woff2");
+  unicode-range: U+3002, U+3040-309F;
+  font-display: swap;
+}
+.landing {
+  --ink: var(--swara-ground);
+  --milk: var(--swara-text);
+  --sky: var(--swara-japanese);
+  --gold: var(--swara-spanish);
+  --edge: 6vw;
+  background: var(--ink);
+  color: var(--milk);
+  font:
+    500 clamp(16px, 1.24vw, 23px)/1.55 Manrope,
+    sans-serif;
+  button,
+  a {
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    border: none;
+    font: inherit;
+    background: none;
+    padding: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  button:hover,
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  header,
+  footer {
+    position: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 12;
+    inset: 0 0 auto;
+    padding: 2.6vh var(--edge) 6vh;
+    font: bold 14px Manrope;
+    background: linear-gradient(#0c101ed9, transparent);
+    pointer-events: none;
+  }
+  header button,
+  header a,
+  footer button {
+    pointer-events: auto;
+  }
+  .lp-logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+  }
+  header .lp-signin {
+    padding: 0 22px;
+    border: 1px solid #fff5e866;
+    border-radius: 8px;
+    background: #13192866;
+  }
+  footer {
+    inset: auto 0 0;
+    padding: 5vh var(--edge) 2vh;
+    background: linear-gradient(transparent, #0a0e19ea);
+    font-size: 13px;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+  }
+  nav button {
+    width: clamp(46px, 5vw, 85px);
+    position: relative;
+  }
+  nav button:before,
+  nav button:after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    height: 2px;
+    background: #fff6;
+  }
+  nav button:after {
+    background: var(--milk);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.24s;
+  }
+  nav button[aria-current]:after,
+  nav button:has(~ [aria-current]):after {
+    transform: scaleX(1);
+  }
+  nav button:hover:before {
+    height: 5px;
+  }
+  nav button:focus-visible {
+    outline-offset: -3px;
+  }
+  footer > button svg {
+    width: 20px;
+  }
+  &.cinematic {
+    height: 570svh;
+  }
+  .lp-screen {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: hidden;
+    isolation: isolate;
+    perspective: 1800px;
+  }
+  section,
+  .lp-art,
+  .lp-art:after,
+  .lp-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  section {
+    isolation: isolate;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .lp-art {
+    z-index: -1;
+    overflow: hidden;
+  }
+  .lp-art img {
+    object-fit: cover;
+  }
+  .lp-art:after {
+    content: "";
+  }
+  .lp-intro .lp-art:after {
+    background: linear-gradient(90deg, #0a1123db, #101429ac 36%, transparent 62%);
+  }
+  .lp-music .lp-art:after {
+    background: linear-gradient(270deg, #140f19f5, #1e1723bb 32%, transparent 60%);
+  }
+  .lp-copy {
+    position: absolute;
+    top: 50%;
+    left: var(--edge);
+    translate: 0 -50%;
+    width: 43%;
+  }
+  h1,
+  h2,
+  blockquote {
+    font:
+      400 clamp(50px, 6.35vw, 152px)/0.99 Newsreader,
+      Georgia,
+      serif;
+    letter-spacing: -0.045em;
+    margin: 0;
+  }
+  h1 {
+    font-size: min(7.12vw, 14vh);
+  }
+  i {
+    color: var(--sky);
+  }
+  p {
+    margin: 1.1em 0 1.55em;
+    max-width: 31ch;
+  }
+  .lp-cta {
+    background: var(--sky);
+    color: #132d39;
+    padding: 16px 23px;
+    gap: 28px;
+    border-radius: 8px;
+    font: 800 16px Manrope;
+  }
+  .lp-cta:hover {
+    filter: brightness(1.1);
+    text-decoration: none;
+  }
+  .lp-cta svg {
+    width: 21px;
+  }
+  a.lp-cta:last-child {
+    background: var(--gold);
+    color: #2e211c;
+  }
+  small {
+    display: block;
+    font: 800 clamp(12px, 1vw, 17px) Manrope;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1.55em;
+  }
+  .lp-music .lp-copy {
+    left: 57%;
+    width: 39%;
+  }
+  .lp-music small,
+  .lp-music i {
+    color: var(--gold);
+  }
+  .lp-music h2 {
+    font-size: min(5.45vw, 12vh);
+  }
+  .lp-music p {
+    margin: 0.55em 0 1.8em;
+  }
+  .lp-music .lp-reply {
+    border-top: 1px solid #fff5e866;
+    padding-top: 1.25em;
+    max-width: 340px;
+  }
+  .lp-music button {
+    border-bottom: 1px solid var(--gold);
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .lp-music button:hover {
+    text-decoration: none;
+  }
+  #lp-answer {
+    display: block;
+    font-size: 0.91em;
+    margin-top: 10px;
+  }
+  .lp-read,
+  .lp-write {
+    color: #20343e;
+    background: #edf2f2;
+  }
+  .lp-write {
+    background: #f8efdf;
+    color: #322822;
+  }
+  .lp-read img {
+    transform-origin: 28% 52%;
+    scale: 1.16;
+  }
+  .lp-read .lp-copy {
+    left: 25%;
+    width: 34%;
+    translate: -50% -50%;
+    text-align: center;
+  }
+  .lp-read h2,
+  .lp-write h2 {
+    font-size: 3.63vw;
+  }
+  .lp-read p,
+  .lp-write p {
+    max-width: none;
+    margin: 0.7em auto;
+    font-size: 1.11vw;
+  }
+  .lp-read small,
+  .lp-write small {
+    font-size: 0.91vw;
+    margin-bottom: 1.55em;
+  }
+  .lp-read small,
+  .lp-read button {
+    color: #22566b;
+  }
+  div[lang="ja"] {
+    font:
+      400 2.1vw/1.7 Klee,
+      serif;
+    margin-top: 0.65em;
+  }
+  .lp-read button {
+    font: inherit;
+    min-height: 44px;
+    position: relative;
+    background: linear-gradient(transparent 65%, #88c8dc 65% 92%, transparent 92%);
+    min-width: 44px;
+  }
+  #lp-gloss {
+    display: block;
+    font-size: 1.05vw;
+    font-weight: 800;
+    color: #22566b;
+    margin-top: 1.2em;
+  }
+  .lp-write img {
+    scale: 1.26;
+    transform-origin: 73% 50%;
+  }
+  .lp-write .lp-copy {
+    left: 73%;
+    width: 39%;
+    text-align: center;
+    translate: -50% -50%;
+  }
+  .lp-write small,
+  .lp-write i {
+    color: #813f31;
+  }
+  .lp-write blockquote {
+    font-size: 2.6vw;
+    margin-top: 1em;
+    font-style: italic;
+  }
+  .lp-write p:last-child {
+    margin-top: 1.6em;
+    font-weight: 700;
+  }
+  .lp-roof .lp-art:after {
+    background: linear-gradient(transparent 15%, #0b102248 30%, #0d1226c4 56%, #0b1024e0);
+  }
+  .lp-roof .lp-copy {
+    width: 100%;
+    left: 0;
+    text-align: center;
+    top: 61%;
+  }
+  .lp-roof h2 i {
+    color: var(--gold);
+  }
+  .lp-roof p {
+    max-width: 44ch;
+    margin: 1em auto 1.6em;
+  }
+  .lp-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+  .lp-lamp {
+    position: absolute;
+    top: 14%;
+    left: 48%;
+    width: min(6.2vw, 10vh);
+    aspect-ratio: 4/5;
+    background: url("../assets/terrace-sky-lantern.webp") center/contain no-repeat;
+    filter: drop-shadow(0 0 20px #ffbd65aa);
+  }
+  .lp-lamp:nth-child(2) {
+    left: 34%;
+    top: 23%;
+    width: min(4vw, 7.5vh);
+  }
+  .lp-lamp:nth-child(3) {
+    left: 63%;
+    top: 18%;
+    width: min(4.8vw, 8vh);
+  }
+  .lp-disc {
+    position: absolute;
+    border-radius: 50%;
+    width: 73vmax;
+    height: 73vmax;
+    left: 28%;
+    top: 69%;
+    margin: -36.5vmax;
+    background: repeating-radial-gradient(#10111b 0 1px, #35323e 2px, #0d101e 3px 4px);
+    border: 3px solid #161420;
+    box-shadow: inset 0 0 0 13px #13121d;
+    pointer-events: none;
+  }
+  .lp-disc:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 15deg, transparent 15%, #fbe1ce66, transparent 34% 65%, #c0ddff55, transparent 80%);
+  }
+  .lp-leaf {
+    position: absolute;
+    inset: 0 0 0 50%;
+    background:
+      linear-gradient(90deg, #ab927390, #fff7e6cc 13%, #fff9e6aa 72%, #c6a584aa),
+      url("../assets/reading-paper-grain.webp") center/cover;
+    transform-origin: left;
+    box-shadow: 0 8px 38px #34201388;
+    pointer-events: none;
+  }
+  @media (max-aspect-ratio: 5/4), (max-width: 850px) and (orientation: portrait) {
+    & {
+      --edge: 7vw;
+    }
+    .lp-art {
+      height: 59%;
+    }
+    .lp-intro .lp-art:after,
+    .lp-music .lp-art:after,
+    .lp-read .lp-art:after,
+    .lp-write .lp-art:after {
+      background: linear-gradient(transparent 63%, var(--ink) 99.8%);
+    }
+    .lp-intro img {
+      object-position: 72% 30%;
+    }
+    .lp-music img {
+      object-position: 30% 30%;
+    }
+    .lp-read img {
+      object-position: 78% 50%;
+      scale: 1;
+    }
+    .lp-write img {
+      object-position: 28% 40%;
+      scale: 1;
+    }
+    .lp-read .lp-art:after {
+      background: linear-gradient(transparent 63%, #edf2f2 99.8%);
+    }
+    .lp-write .lp-art:after {
+      background: linear-gradient(transparent 63%, #f8efdf 99.8%);
+    }
+    .lp-intro .lp-copy,
+    .lp-music .lp-copy,
+    .lp-read .lp-copy,
+    .lp-write .lp-copy {
+      left: var(--edge);
+      width: 86%;
+      translate: 0 -50%;
+      top: 69%;
+      text-align: left;
+    }
+    h1,
+    .lp-music h2,
+    .lp-read h2,
+    .lp-write h2,
+    .lp-roof h2 {
+      font-size: min(11.4vw, 6.6svh);
+    }
+    .lp-intro .lp-copy {
+      top: 68%;
+    }
+    p,
+    .lp-read p,
+    .lp-write p,
+    #lp-gloss,
+    #lp-answer {
+      font-size: clamp(14px, 1.92svh, 20px);
+      margin: 0.65em 0 1em;
+    }
+    .lp-music p {
+      margin: 0.32em 0 0.7em;
+    }
+    .lp-music .lp-reply {
+      padding-top: 0.4em;
+    }
+    .lp-music small,
+    .lp-read small,
+    .lp-write small {
+      font-size: 12px;
+      margin-bottom: 1em;
+    }
+    div[lang="ja"],
+    .lp-write blockquote {
+      font-size: min(6.5vw, 3.35svh);
+      margin-top: 0.44em;
+    }
+    .lp-roof .lp-art {
+      height: 100%;
+    }
+    .lp-roof .lp-copy {
+      left: 7%;
+      width: 86%;
+      top: 58%;
+    }
+    .lp-roof .lp-lamp {
+      width: 14vw;
+      left: 43%;
+      top: 14%;
+    }
+    .lp-roof .lp-lamp:nth-child(2) {
+      width: 10vw;
+      left: 17%;
+      top: 24%;
+    }
+    .lp-roof .lp-lamp:nth-child(3) {
+      width: 12vw;
+      left: 73%;
+      top: 19%;
+    }
+    .lp-actions {
+      flex-direction: column;
+      gap: 10px;
+      max-width: 370px;
+      margin: auto;
+    }
+    .lp-cta {
+      padding: 13px 19px;
+      font-size: 15px;
+    }
+    header {
+      padding-top: 14px;
+    }
+    .lp-logo {
+      font-size: 17px;
+    }
+    .lp-signin {
+      font-size: 13px;
+    }
+    footer {
+      font-size: 12px;
+      padding-top: 6vh;
+      padding-bottom: 1vh;
+    }
+    footer > button {
+      white-space: nowrap;
+      gap: 5px;
+    }
+    nav button {
+      width: clamp(31px, 10.65vw, 56px);
+      min-height: 44px;
+    }
+    .lp-disc {
+      left: 24%;
+      top: 40%;
+    }
+  }
+  @media (min-aspect-ratio: 5/4) and (max-aspect-ratio: 8/5) {
+    .lp-read img {
+      object-position: 29% 50%;
+    }
+    .lp-read .lp-copy {
+      left: 24%;
+    }
+    .lp-write img {
+      object-position: 73% 50%;
+    }
+    .lp-intro img {
+      object-position: 58% 50%;
+    }
+    .lp-music img {
+      object-position: 36% 50%;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    header,
+    footer {
+      padding-block: 0;
+      background: #10172788;
+    }
+    &,
+    .lp-music p {
+      font-size: 14px;
+    }
+    small,
+    .lp-music p,
+    p {
+      margin: 7px 0;
+    }
+    .lp-music .lp-reply {
+      padding-top: 0;
+    }
+    .lp-cta {
+      padding: 9px 14px;
+      font-size: 14px;
+    }
+    .lp-roof .lp-copy {
+      top: 57%;
+    }
+  }
+  @media (min-aspect-ratio: 1.26) and (min-height: 521px) {
+    .lp-read small,
+    .lp-write small {
+      font-size: max(12px, 0.92vw);
+    }
+    .lp-read p,
+    .lp-write p,
+    #lp-gloss {
+      font-size: max(15px, 1.14vw);
+    }
+    .lp-write .lp-copy {
+      width: 42%;
+    }
+  }
+  @media (max-width: 410px) {
+    footer > button {
+      gap: 4px;
+      font-size: 11px;
+    }
+    footer {
+      padding-inline: 4vw;
+    }
+  }
+
+  .lp-disc,
+  .lp-leaf {
+    visibility: hidden;
+  }
+  .lp-logo svg {
+    width: 30px;
+    height: 30px;
+  }
+  .lp-reply svg {
+    width: 18px;
+  }
+  .lp-art img {
+    max-width: none;
+  }
+  .lp-sun {
+    position: absolute;
+    inset: 0 30% 0 0;
+    opacity: 0;
+    background:
+      radial-gradient(ellipse 28% 62% at 0 20%, #ffc17a77, transparent),
+      linear-gradient(115deg, transparent 21%, #ffce8d33 27%, transparent 36%);
+    mix-blend-mode: screen;
+  }
+  .lp-read .lp-art:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    background: radial-gradient(ellipse 22% 30% at 75% 49%, #ffd37b80, transparent);
+    mix-blend-mode: screen;
+    transition: opacity 0.55s;
+  }
+  .lp-read[data-lit="true"] .lp-art:before {
+    opacity: 1;
+  }
+  .lp-read button:hover {
+    text-decoration: none;
+  }
+  .lp-read button[aria-expanded="true"] {
+    background: linear-gradient(transparent 55%, var(--gold) 55% 92%, transparent 92%);
+  }
+  .lp-lamp:after {
+    content: "";
+    position: absolute;
+    inset: -28%;
+    background: radial-gradient(ellipse at 50% 66%, #ffc4594a, transparent 58%);
+  }
+  @media (max-aspect-ratio: 5/4) {
+    .lp-read .lp-art:before {
+      background: radial-gradient(ellipse 40% 30% at 60% 46%, #ffd37b88, transparent);
+    }
+  }
+  @media (max-height: 599px) and (orientation: landscape) {
+    .lp-roof .lp-copy {
+      top: 54%;
+    }
+    .lp-roof p {
+      margin: 0.6em auto;
+    }
+    .lp-read p,
+    .lp-write p,
+    #lp-gloss {
+      font-size: max(13px, 1.1vw);
+    }
+    .lp-read small,
+    .lp-write small {
+      font-size: 11px;
+    }
+    .lp-read .lp-copy,
+    .lp-write .lp-copy {
+      width: 42%;
+    }
+    .lp-read div[lang="ja"] {
+      margin-top: 0;
+    }
+    .lp-read small,
+    .lp-write small,
+    .lp-write p:last-child {
+      margin-block: 0.5em;
+    }
+  }
+  @media (min-aspect-ratio: 2/1) {
+    .lp-intro img,
+    .lp-music img {
+      object-position: center 30%;
+    }
+  }
+
+  .lp-screen {
+    background: var(--ink);
+  }
+
+  .lp-read button {
+    color: #174960;
+  }
+  .lp-cta {
+    transition:
+      box-shadow 0.2s,
+      filter 0.2s;
+  }
+  .lp-cta:hover {
+    box-shadow: 0 6px 28px #0003;
+  }
+  .lp-lamp {
+    pointer-events: none;
+  }
+  .lp-read .lp-art,
+  .lp-write .lp-art {
+    background: inherit;
+  }
+  &:not(.cinematic) {
+    .lp-screen {
+      position: relative;
+      height: auto;
+      perspective: none;
+    }
+    section {
+      position: relative;
+      min-height: max(100svh, 375px);
+    }
+    .lp-disc,
+    .lp-leaf {
+      display: none;
+    }
+    @media (max-aspect-ratio: 5/4) {
+      section {
+        padding: 0 7vw 100px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      section .lp-art {
+        position: relative;
+        width: 100vw;
+        height: max(50svh, 260px);
+        margin-left: -7vw;
+      }
+      section .lp-copy {
+        position: static;
+        translate: none;
+        width: 100%;
+      }
+      .lp-roof .lp-art {
+        position: absolute;
+        margin: 0;
+        height: 100%;
+      }
+      .lp-roof .lp-copy {
+        padding-top: 100px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
