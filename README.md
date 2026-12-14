@@ -3,14 +3,6 @@
 <p align="center">Practice Japanese with Akira and Spanish with María, your AI conversation partners.</p>
 
 <p align="center">
-  <a href="https://swara-f6cp.onrender.com/"><strong>Try SWARA</strong></a> ·
-  <a href="#meet-your-companions">Companions</a> ·
-  <a href="#local-development">Run locally</a> ·
-  <a href="docs/deployment.md">Deploy</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
-</p>
-
-<p align="center">
   <a href="https://swara-f6cp.onrender.com/"><picture>
     <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/assets/tour-mobile-still.webp">
     <source media="(prefers-reduced-motion: reduce)" srcset=".github/assets/tour-still.webp">
@@ -21,44 +13,67 @@
 
 **Try the [interactive tour](https://swara-f6cp.onrender.com/) without signing in.** Scroll to María’s record player and select **Try a reply**. At the pop-up book, tap **光** to reveal its reading and meaning.
 
-<p align="center"><img src=".github/assets/soundwave.svg" width="360" alt=""></p>
+<p align="center">
+  <a href="https://swara-f6cp.onrender.com/"><img src=".github/assets/button-try.webp" width="156" alt="Try SWARA"></a>
+  <a href="#local-development"><img src=".github/assets/button-local.webp" width="156" alt="Run locally"></a>
+  <a href="CONTRIBUTING.md"><img src=".github/assets/button-contribute.webp" width="156" alt="Contribute"></a>
+</p>
+
+<p align="center"><a href="#meet-your-companions">Companions</a> · <a href="#from-a-story-to-a-conversation">Learning journey</a> · <a href="docs/deployment.md">Deploy</a></p>
+
+<p align="center"><img src=".github/assets/divider-sakura.webp" width="400" alt=""></p>
 
 ## Meet your companions
 
-| [Japanese with Akira](https://swara-f6cp.onrender.com/companion/akira) | [Spanish with María](https://swara-f6cp.onrender.com/companion/maria) |
-| :---: | :---: |
-| ![Akira greets you by the river in Tokyo at sunset](.github/assets/akira.webp) | ![María greets you in a sunlit Mexico City courtyard](.github/assets/maria.webp) |
-| **今日は何をしましたか？**<br>What did you do today? | **¿Qué música te gusta?**<br>What music do you like? |
-
-Ask either question or pick a starter in the room. Type or use the microphone in a supported browser. Turn on voice to hear replies, and sign in to save your conversations.
-
-<details>
-<summary><strong>See both rooms on a phone</strong></summary>
+<p align="center">
+  <a href="https://swara-f6cp.onrender.com/companion/akira"><img src=".github/assets/companion-akira.webp" width="360" alt="Practice Japanese with Akira by the river in Tokyo. How was your day?"></a>
+  <a href="https://swara-f6cp.onrender.com/companion/maria"><img src=".github/assets/companion-maria.webp" width="360" alt="Practice Spanish with María in a Mexico City courtyard. What’s on your playlist?"></a>
+</p>
 
 <p align="center">
-  <a href="https://swara-f6cp.onrender.com/companion/akira"><img src=".github/assets/akira-mobile.webp" width="40%" alt="Open Akira’s room. The phone view shows her Japanese greeting and pronunciation guide."></a>
-  <a href="https://swara-f6cp.onrender.com/companion/maria"><img src=".github/assets/maria-mobile.webp" width="40%" alt="Open María’s room. The phone view shows her Spanish greeting and conversation starters."></a>
+  <a href="https://swara-f6cp.onrender.com/companion/akira"><img src=".github/assets/button-akira.webp" width="156" alt="Talk to Akira"></a>
+  <a href="https://swara-f6cp.onrender.com/companion/maria"><img src=".github/assets/button-maria.webp" width="156" alt="Talk to María"></a>
+</p>
+
+Ask Akira **今日は何をしましたか？** (What did you do today?) or María **¿Qué música te gusta?** (What music do you like?)
+
+Type a message or use the microphone in a supported browser. Turn on voice to hear replies and sign in to save your conversations.
+
+<details>
+<summary><strong>See the rooms on desktop and mobile</strong></summary>
+
+<p align="center">
+  <a href="https://swara-f6cp.onrender.com/companion/akira"><img src=".github/assets/akira.webp" width="48%" alt="Akira’s riverside room in Tokyo on desktop"></a>
+  <a href="https://swara-f6cp.onrender.com/companion/maria"><img src=".github/assets/maria.webp" width="48%" alt="María’s courtyard in Mexico City on desktop"></a>
+</p>
+<p align="center">
+  <a href="https://swara-f6cp.onrender.com/companion/akira"><img src=".github/assets/akira-mobile.webp" width="39%" alt="Akira’s riverside room in Tokyo on mobile"></a>
+  <a href="https://swara-f6cp.onrender.com/companion/maria"><img src=".github/assets/maria-mobile.webp" width="39%" alt="María’s courtyard in Mexico City on mobile"></a>
 </p>
 
 </details>
 
+<p align="center"><img src=".github/assets/divider-book.webp" width="400" alt=""></p>
+
 ## From a story to a conversation
+
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset=".github/assets/learning-journey-mobile.webp">
+    <img src=".github/assets/learning-journey.webp" width="100%" alt="Reading Desk — Read a story at your level and tap a highlighted word for its meaning. Notebook — Save the word and use it in your own sentence. Weekly Terrace — Light a lantern each day you practice.">
+  </picture>
+</p>
 
 > 川の向こうに**光**が見える。<br>
 > I can see a **light** across the river.
 
 Save **光** (*hikari*, “light”) in your notebook. After the quiz, choose **Discuss with Akira**. SWARA opens a draft with the story title and, when available, the first vocabulary word. Edit it before sending or try a question of your own.
 
-Try the same idea in Spanish with María. *Veo una luz al otro lado del río.* Here, **luz** means “light.”
-
-| Reading Desk | Notebook | Weekly terrace |
-| :--- | :--- | :--- |
-| ![A riverside town rising from a book](Client/src/assets/first-light-book.webp) | ![An open journal beside a postcard](Client/src/assets/first-light-journal.webp) | ![A view across the city at dusk](Client/src/assets/first-light-terrace.webp) |
-| Read at your level, reveal English translations and check your understanding with a quiz. | Save words from a passage, write your own examples and star favorites. Notes save as you type. | Light a lantern for each practice day. Check your streak and revisit completed readings on the dashboard. |
+Try the same idea with María. *Veo una **luz** al otro lado del río.* In Spanish, **luz** means “light.”
 
 Switch languages across the workspace whenever you like. Akira’s room stays in Japanese and María’s in Spanish.
 
-<p align="center"><img src=".github/assets/soundwave.svg" width="360" alt=""></p>
+<p align="center"><img src=".github/assets/divider-lantern.webp" width="400" alt=""></p>
 
 ## Local development
 
@@ -142,6 +157,8 @@ npm test
 
 </details>
 
+<p align="center"><img src=".github/assets/divider-vinyl.webp" width="400" alt=""></p>
+
 ## Project guides
 
 - [Deployment](docs/deployment.md) covers static hosting, the Bun server, and the Express API.
@@ -150,4 +167,4 @@ npm test
 
 The repository currently has no top-level license file. Confirm redistribution terms with the maintainer before reusing code or artwork.
 
-<p align="center"><a href="https://swara-f6cp.onrender.com/"><img src="Client/src/assets/terrace-night-sky.webp" alt="Return to SWARA under the evening sky" width="100%"></a></p>
+<p align="center"><a href="https://swara-f6cp.onrender.com/"><img src=".github/assets/footer.webp" alt="Every conversation begins with a single word. Return to SWARA" width="100%"></a></p>
