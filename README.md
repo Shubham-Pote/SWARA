@@ -164,6 +164,8 @@ npm test
 - [Deployment](docs/deployment.md) covers static hosting, the Bun server, and the Express API.
 - [Contributing](CONTRIBUTING.md) explains how to prepare and verify a change.
 - [Security](SECURITY.md) describes private reporting and credential handling.
+- [Code of Conduct](CODE_OF_CONDUCT.md) sets expectations for learners and contributors.
+- [Share feedback](https://github.com/Shubham-Pote/SWARA/issues/new/choose) using the bug report or learner-focused feature request template.
 
 The repository currently has no top-level license file. Confirm redistribution terms with the maintainer before reusing code or artwork.
 
