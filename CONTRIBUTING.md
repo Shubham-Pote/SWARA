@@ -2,6 +2,8 @@
 
 Start with the [local setup](README.md#local-development). Work in `Client/` for the interface and `backend/` for the API. Keep a change focused on one behavior or maintenance goal and include its rationale in the pull request.
 
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) in issues, reviews, and other project discussions.
+
 ## Local checks
 
 | Directory | Commands |
